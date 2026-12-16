@@ -1,14 +1,25 @@
 import type { Metadata } from "next";
-import { Nunito, Poppins, Roboto } from "next/font/google";
+import localFont from "next/font/local";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SiteChrome from "@/components/layout/SiteChrome";
 import JsonLd from "@/components/seo/JsonLd";
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, siteJsonLd } from "@/lib/seo";
 import "./globals.css";
-const poppins = Poppins({ subsets: ["latin"], weight: ["400","500","600","700"], variable: "--font-heading" });
-const roboto = Roboto({ subsets: ["latin"], weight: ["400","500","700"], variable: "--font-body" });
-const nunito = Nunito({ subsets: ["latin"], weight: ["400","500","600","700"], variable: "--font-menu" });
+// Fonts are bundled in src/app/fonts/ (Latin subset from Google Fonts) instead of next/font/google,
+// so building never depends on reaching Google: some build servers (e.g. Hostinger) can't.
+const poppins = localFont({
+  src: [
+    { path: "./fonts/poppins-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/poppins-latin-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/poppins-latin-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/poppins-latin-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-heading",
+  display: "swap",
+});
+const roboto = localFont({ src: "./fonts/roboto-latin-variable.woff2", weight: "400 700", variable: "--font-body", display: "swap" });
+const nunito = localFont({ src: "./fonts/nunito-latin-variable.woff2", weight: "400 700", variable: "--font-menu", display: "swap" });
 // Defaults for any page that does not set its own metadata (pages normally use pageMetadata() from @/lib/seo).
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
