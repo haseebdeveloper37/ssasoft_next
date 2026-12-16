@@ -1,7 +1,22 @@
 import type { Metadata } from "next";
 
 export const SITE_NAME = "SSA Soft";
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://ssasoft.com").replace(/\/$/, "");
+/**
+ * Public address of the site, without a trailing slash. Accepts the setting with or without
+ * "https://" (a bare "example.com" becomes "https://example.com") so a typo can't break the build.
+ */
+export const SITE_URL = normaliseSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
+function normaliseSiteUrl(raw: string | undefined): string {
+  const value = (raw ?? "").trim().replace(/\/+$/, "");
+  if (!value) return "https://ssasoft.com";
+  const withScheme = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    return new URL(withScheme).origin;
+  } catch {
+    throw new Error(`NEXT_PUBLIC_SITE_URL is not a valid address: "${raw}". Use e.g. https://ssasoft.com`);
+  }
+}
 
 /** Default social share image (1200×630), used by every page unless it passes its own. */
 export const DEFAULT_OG_IMAGE = {
