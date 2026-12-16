@@ -41,18 +41,18 @@ const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", 
 
 const schema = z.object({
   jobId: z.string().cuid("Invalid job."),
-  name: z.string({ required_error: "Please enter your full name." }).trim().min(2, "Please enter your full name.").max(191),
-  email: z.string({ required_error: "Please enter your email address." }).trim().toLowerCase().email("Please enter a valid email address.").max(254),
-  phone: z.string({ required_error: "Please enter your phone number." }).trim().min(6, "Please enter a valid phone number.").max(50).regex(/^[+()\d\s.-]+$/, "Please enter a valid phone number."),
-  totalExperience: z.coerce.number({ invalid_type_error: "Enter your total experience in years." }).min(0, "Can't be negative.").max(60, "Please check this value."),
-  noticePeriodDays: z.coerce.number({ invalid_type_error: "Please choose your notice period." }).refine((n) => NOTICE_PERIODS.some((p) => p.value === n), "Please choose your notice period."),
+  name: z.string({ error: "Please enter your full name." }).trim().min(2, "Please enter your full name.").max(191),
+  email: z.string({ error: "Please enter your email address." }).trim().toLowerCase().email("Please enter a valid email address.").max(254),
+  phone: z.string({ error: "Please enter your phone number." }).trim().min(6, "Please enter a valid phone number.").max(50).regex(/^[+()\d\s.-]+$/, "Please enter a valid phone number."),
+  totalExperience: z.coerce.number({ error: "Enter your total experience in years." }).min(0, "Can't be negative.").max(60, "Please check this value."),
+  noticePeriodDays: z.coerce.number({ error: "Please choose your notice period." }).refine((n) => NOTICE_PERIODS.some((p) => p.value === n), "Please choose your notice period."),
   expectedSalary: z
     .union([z.literal(""), z.coerce.number().int("Use a whole number.").min(0).max(2_000_000_000, "Please check this value.")])
     .optional()
     .transform((v) => (v === "" || v === undefined ? null : v)),
   salaryCurrency: z.enum(SALARY_CURRENCIES).optional(),
   coverLetter: z.string().trim().max(5000, "Please keep the cover letter under 5,000 characters.").optional().transform((v) => v || null),
-  consent: z.literal("yes", { errorMap: () => ({ message: "Please accept the privacy notice to apply." }) }),
+  consent: z.literal("yes", { error: "Please accept the privacy notice to apply." }),
 });
 
 export async function POST(req: Request) {

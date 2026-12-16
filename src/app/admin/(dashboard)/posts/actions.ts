@@ -34,10 +34,10 @@ const postSchema = z.object({
       title: optionalText(255),
       description: optionalText(500),
       focusKeyword: optionalText(255),
-      canonicalUrl: z.union([z.literal(""), z.string().trim().url().max(2048)]).optional().transform((v) => v || null),
+      canonicalUrl: z.union([z.literal(""), z.string().trim().url({ protocol: /^https?$/, error: "Enter a full http(s) URL." }).max(2048)]).optional().transform((v) => v || null),
       noindex: z.boolean().default(false),
     })
-    .default({ noindex: false }),
+    .prefault({ noindex: false }),
 });
 
 export type PostInput = z.input<typeof postSchema>;

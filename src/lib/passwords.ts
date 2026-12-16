@@ -11,7 +11,7 @@ const BCRYPT_ROUNDS = 12;
 
 /** bcrypt ignores everything after 72 bytes, so longer passwords are refused rather than silently cut. */
 export const passwordSchema = z
-  .string({ required_error: "Enter a password." })
+  .string({ error: "Enter a password." })
   .min(MIN_PASSWORD_LENGTH, `Use at least ${MIN_PASSWORD_LENGTH} characters.`)
   .refine((p) => Buffer.byteLength(p, "utf8") <= 72, "Use at most 72 characters.");
 

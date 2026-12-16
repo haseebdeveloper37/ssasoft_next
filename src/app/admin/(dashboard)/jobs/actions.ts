@@ -40,7 +40,7 @@ const jobSchema = z.object({
       description: optionalText(500),
       noindex: z.boolean().default(false),
     })
-    .default({ noindex: false }),
+    .prefault({ noindex: false }),
 });
 
 export type JobInput = z.input<typeof jobSchema>;

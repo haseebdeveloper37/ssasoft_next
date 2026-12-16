@@ -29,7 +29,7 @@ const ROLE_VALUES = ["ADMIN", "EDITOR", "AUTHOR", "HR"] as const;
 const profileSchema = z.object({
   name: z.string().trim().min(1, "Name is required.").max(191, "Name is too long."),
   email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(254),
-  role: z.enum(ROLE_VALUES, { errorMap: () => ({ message: "Choose a role." }) }),
+  role: z.enum(ROLE_VALUES, { error: "Choose a role." }),
 });
 
 const idSchema = z.string().cuid();
