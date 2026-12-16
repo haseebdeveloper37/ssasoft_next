@@ -1,0 +1,468 @@
+// SSA Soft website database.
+// Provider: MySQL / MariaDB (local: XAMPP MariaDB 10.4). Documentation: docs/database-schema.md
+//
+// Conventions
+// - Every model maps to a lowercase snake_case table (@@map) so table names are identical on
+//   Windows (lower_case_table_names=1) and Linux (=0). Implicit many-to-many relations use
+//   lowercase relation names for the same reason (table = "_" + relation name).
+// - Plain `String` is VARCHAR(191) on MySQL; anything longer has an explicit @db type.
+// - Long rich text is stored twice: TipTap JSON (editor) + rendered HTML (public site).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  EDITOR
+  AUTHOR
+  HR
+}
+
+/// Publishing state shared by blog posts and case studies.
+enum ContentStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum JobStatus {
+  DRAFT
+  OPEN
+  CLOSED
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  INTERNSHIP
+}
+
+enum WorkMode {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum ApplicationStatus {
+  NEW
+  REVIEWING
+  SHORTLISTED
+  INTERVIEW
+  REJECTED
+  HIRED
+}
+
+enum UserTokenType {
+  PASSWORD_RESET
+  INVITE
+}
+
+// ─── Users & access ─────────────────────────────────────────────────────────
+
+/// A person who can sign in to the admin dashboard. Job candidates are never Users.
+model User {
+  id                String    @id @default(cuid())
+  /// Always stored lowercase.
+  email             String    @unique @db.VarChar(254)
+  name              String
+  /// bcrypt hash.
+  passwordHash      String
+  role              Role      @default(AUTHOR)
+  /// false = cannot sign in. Prefer this to deleting a user.
+  active            Boolean   @default(true)
+  lastLoginAt       DateTime?
+  passwordChangedAt DateTime?
+  /// Increment to invalidate every existing JWT session for this user.
+  sessionVersion    Int       @default(0)
+  failedLoginCount  Int       @default(0)
+  lockedUntil       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  author             Author?
+  revisions          PostRevision[]
+  tokens             UserToken[]
+  auditLogs          AuditLog[]
+  mediaUploaded      Media[]        @relation("MediaUploadedBy")
+  jobsCreated        Job[]          @relation("JobCreatedBy")
+  caseStudiesCreated CaseStudy[]    @relation("CaseStudyCreatedBy")
+
+  @@map("users")
+}
+
+/// Password-reset and invite tokens. Only a SHA-256 hash of the token is stored.
+model UserToken {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      UserTokenType
+  tokenHash String        @unique @db.Char(64)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+
+  @@index([userId, type])
+  @@map("user_tokens")
+}
+
+/// Append-only record of who did what. Also serves as application status history.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  /// e.g. "post.publish", "application.status_change", "application.resume_download", "user.role_change"
+  action     String   @db.VarChar(100)
+  /// e.g. "Post", "Job", "Application", "CaseStudy", "User"
+  entityType String   @db.VarChar(50)
+  entityId   String
+  /// e.g. { "status": { "from": "NEW", "to": "REVIEWING" } }
+  changes    Json?
+  ip         String?  @db.VarChar(45)
+  userAgent  String?  @db.VarChar(512)
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}
+
+// ─── Blog ───────────────────────────────────────────────────────────────────
+
+/// Public byline. Imported WordPress authors may have no User (userId = null).
+model Author {
+  id         String  @id @default(cuid())
+  userId     String? @unique
+  user       User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name       String
+  slug       String  @unique @db.VarChar(200)
+  bio        String? @db.Text
+  avatarId   String?
+  avatar     Media?  @relation("AuthorAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
+  wpAuthorId Int?    @unique
+  posts      Post[]
+
+  @@map("authors")
+}
+
+model Post {
+  id              String         @id @default(cuid())
+  wpId            Int?           @unique
+  title           String         @db.VarChar(255)
+  slug            String         @unique @db.VarChar(200)
+  excerpt         String?        @db.Text
+  /// TipTap JSON (editor source).
+  content         Json
+  /// Rendered HTML served on the public site.
+  contentHtml     String         @db.LongText
+  status          ContentStatus  @default(DRAFT)
+  /// Set on first publish only; never changed by later republishes.
+  publishedAt     DateTime?
+  scheduledAt     DateTime?
+  featuredImageId String?
+  featuredImage   Media?         @relation("PostFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
+  authorId        String
+  author          Author         @relation(fields: [authorId], references: [id])
+  categories      Category[]     @relation("post_categories")
+  tags            Tag[]          @relation("post_tags")
+  seo             Seo?
+  revisions       PostRevision[]
+  /// Original WordPress path, kept for URL-parity checks.
+  legacyPath      String?        @db.VarChar(500)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([status, scheduledAt])
+  @@index([authorId, status])
+  @@map("posts")
+}
+
+model PostRevision {
+  id          String   @id @default(cuid())
+  postId      String
+  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  title       String   @db.VarChar(255)
+  content     Json
+  contentHtml String   @db.LongText
+  excerpt     String?  @db.Text
+  savedById   String?
+  savedBy     User?    @relation(fields: [savedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@index([postId, createdAt])
+  @@map("post_revisions")
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  wpId        Int?       @unique
+  name        String     @db.VarChar(200)
+  slug        String     @unique @db.VarChar(200)
+  description String?    @db.Text
+  parentId    String?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryTree")
+  posts       Post[]     @relation("post_categories")
+
+  @@map("categories")
+}
+
+model Tag {
+  id    String @id @default(cuid())
+  wpId  Int?   @unique
+  name  String @db.VarChar(200)
+  slug  String @unique @db.VarChar(200)
+  posts Post[] @relation("post_tags")
+
+  @@map("tags")
+}
+
+// ─── Case studies ───────────────────────────────────────────────────────────
+
+model CaseStudy {
+  id              String            @id @default(cuid())
+  title           String            @db.VarChar(255)
+  slug            String            @unique @db.VarChar(200)
+  /// Listing-card text.
+  summary         String?           @db.Text
+  clientName      String            @db.VarChar(255)
+  /// false for NDA clients: show the industry only.
+  showClientName  Boolean           @default(true)
+  clientLogoId    String?
+  clientLogo      Media?            @relation("CaseStudyClientLogo", fields: [clientLogoId], references: [id], onDelete: SetNull)
+  industryId      String?
+  industry        Industry?         @relation(fields: [industryId], references: [id], onDelete: SetNull)
+  services        Service[]         @relation("case_study_services")
+  challenge       Json
+  challengeHtml   String            @db.LongText
+  solution        Json
+  solutionHtml    String            @db.LongText
+  results         Json
+  resultsHtml     String            @db.LongText
+  metrics         CaseStudyMetric[]
+  featuredImageId String?
+  featuredImage   Media?            @relation("CaseStudyFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
+  gallery         CaseStudyImage[]
+  status          ContentStatus     @default(DRAFT)
+  featured        Boolean           @default(false)
+  sortOrder       Int               @default(0)
+  publishedAt     DateTime?
+  scheduledAt     DateTime?
+  seo             Seo?
+  createdById     String?
+  createdBy       User?             @relation("CaseStudyCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([status, scheduledAt])
+  @@index([featured, sortOrder])
+  @@map("case_studies")
+}
+
+/// Headline result, e.g. label "Conversion rate", value "+45%".
+model CaseStudyMetric {
+  id          String    @id @default(cuid())
+  caseStudyId String
+  caseStudy   CaseStudy @relation(fields: [caseStudyId], references: [id], onDelete: Cascade)
+  label       String    @db.VarChar(255)
+  value       String    @db.VarChar(100)
+  description String?   @db.Text
+  sortOrder   Int       @default(0)
+
+  @@index([caseStudyId, sortOrder])
+  @@map("case_study_metrics")
+}
+
+/// Ordered gallery image of a case study.
+model CaseStudyImage {
+  caseStudyId String
+  caseStudy   CaseStudy @relation(fields: [caseStudyId], references: [id], onDelete: Cascade)
+  mediaId     String
+  media       Media     @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  sortOrder   Int       @default(0)
+  caption     String?   @db.VarChar(500)
+
+  @@id([caseStudyId, mediaId])
+  @@index([mediaId])
+  @@map("case_study_images")
+}
+
+model Industry {
+  id          String      @id @default(cuid())
+  name        String      @unique
+  slug        String      @unique
+  caseStudies CaseStudy[]
+
+  @@map("industries")
+}
+
+/// Slugs match the /services/... routes of the marketing site.
+model Service {
+  id          String      @id @default(cuid())
+  name        String
+  slug        String      @unique
+  caseStudies CaseStudy[] @relation("case_study_services")
+
+  @@map("services")
+}
+
+// ─── Jobs & applications ────────────────────────────────────────────────────
+
+model Job {
+  id              String         @id @default(cuid())
+  title           String         @db.VarChar(255)
+  slug            String         @unique @db.VarChar(200)
+  location        String         @db.VarChar(255)
+  employmentType  EmploymentType @default(FULL_TIME)
+  workMode        WorkMode       @default(ONSITE)
+  education       String?        @db.VarChar(500)
+  /// Minimum years of experience, e.g. 2.5.
+  experienceYears Decimal?       @db.Decimal(4, 1)
+  /// TipTap JSON.
+  description     Json
+  /// TipTap JSON.
+  requirements    Json?
+  status          JobStatus      @default(DRAFT)
+  postedAt        DateTime?
+  closesAt        DateTime?
+  seo             Seo?
+  applications    Application[]
+  createdById     String?
+  createdBy       User?          @relation("JobCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([status, postedAt])
+  @@map("jobs")
+}
+
+/// A candidate's application. Resumes live in private storage; only the object key is stored here.
+model Application {
+  id               String            @id @default(cuid())
+  jobId            String
+  job              Job               @relation(fields: [jobId], references: [id])
+  name             String
+  /// Stored lowercase.
+  email            String            @db.VarChar(254)
+  phone            String?           @db.VarChar(50)
+  /// Years, e.g. 3.5.
+  totalExperience  Decimal?          @db.Decimal(4, 1)
+  noticePeriodDays Int?
+  /// Monthly amount in whole currency units.
+  expectedSalary   Int?
+  /// ISO 4217 code, e.g. "PKR", "USD".
+  salaryCurrency   String?           @db.Char(3)
+  /// Private storage object key, e.g. "resumes/2026/12/<cuid>.pdf". Served only via short-lived signed URLs.
+  resumeKey        String            @db.VarChar(1024)
+  resumeFileName   String            @db.VarChar(255)
+  /// Bytes.
+  resumeSize       Int
+  resumeMimeType   String            @db.VarChar(127)
+  coverLetter      String?           @db.Text
+  status           ApplicationStatus @default(NEW)
+  /// Internal HR notes; never shown to the candidate.
+  notes            String?           @db.Text
+  /// When the candidate accepted the privacy notice on the form.
+  consentAt        DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([jobId, status])
+  @@index([status, createdAt])
+  @@index([email])
+  @@map("applications")
+}
+
+// ─── Shared ─────────────────────────────────────────────────────────────────
+
+/// Media library. Every reference to a Media row is optional and becomes null if the row is deleted.
+model Media {
+  id           String   @id @default(cuid())
+  wpId         Int?     @unique
+  /// Object key in storage (needed to delete or move the file). Null for files still on the old host.
+  storageKey   String?  @db.VarChar(1024)
+  url          String   @db.VarChar(2048)
+  filename     String   @db.VarChar(255)
+  mimeType     String   @db.VarChar(127)
+  width        Int?
+  height       Int?
+  /// Bytes.
+  size         Int?
+  alt          String?  @db.VarChar(500)
+  caption      String?  @db.Text
+  uploadedById String?
+  uploadedBy   User?    @relation("MediaUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  postsFeatured     Post[]           @relation("PostFeaturedImage")
+  authorAvatars     Author[]         @relation("AuthorAvatar")
+  seoOgImages       Seo[]            @relation("SeoOgImage")
+  seoTwitterImages  Seo[]            @relation("SeoTwitterImage")
+  caseStudyLogos    CaseStudy[]      @relation("CaseStudyClientLogo")
+  caseStudyFeatured CaseStudy[]      @relation("CaseStudyFeaturedImage")
+  caseStudyGallery  CaseStudyImage[]
+
+  @@map("media")
+}
+
+/// SEO overrides for one Post, Job or CaseStudy. Exactly one owner id is set (enforced in the app).
+/// Null fields fall back to the owner's own title, excerpt and image.
+model Seo {
+  id                 String     @id @default(cuid())
+  postId             String?    @unique
+  post               Post?      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  jobId              String?    @unique
+  job                Job?       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  caseStudyId        String?    @unique
+  caseStudy          CaseStudy? @relation(fields: [caseStudyId], references: [id], onDelete: Cascade)
+  title              String?    @db.VarChar(255)
+  description        String?    @db.Text
+  canonicalUrl       String?    @db.VarChar(2048)
+  focusKeyword       String?    @db.VarChar(255)
+  ogTitle            String?    @db.VarChar(255)
+  ogDescription      String?    @db.Text
+  ogImageId          String?
+  ogImage            Media?     @relation("SeoOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+  twitterCard        String     @default("summary_large_image") @db.VarChar(32)
+  twitterTitle       String?    @db.VarChar(255)
+  twitterDescription String?    @db.Text
+  twitterImageId     String?
+  twitterImage       Media?     @relation("SeoTwitterImage", fields: [twitterImageId], references: [id], onDelete: SetNull)
+  noindex            Boolean    @default(false)
+  nofollow           Boolean    @default(false)
+  /// JSON-LD @type override. Null = default per owner (Article / JobPosting / CreativeWork).
+  schemaType         String?    @db.VarChar(64)
+  /// Extra or custom JSON-LD.
+  schemaJson         Json?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  @@map("seo")
+}
+
+/// Path redirect, resolved in middleware.
+model Redirect {
+  id         String   @id @default(cuid())
+  /// Path only, stored lowercase without the domain. Unique (case-insensitive under the default collation).
+  fromPath   String   @unique @db.VarChar(512)
+  /// Path or absolute URL.
+  toPath     String   @db.VarChar(2048)
+  statusCode Int      @default(301)
+  hits       Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("redirects")
+}

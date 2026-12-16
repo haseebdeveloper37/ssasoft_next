@@ -1,0 +1,34 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Misc
+.DS_Store
+*.log
+*.pem
+npm-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel
+.vercel
+
+# Local uploads (if you store media on disk during development)
+/public/uploads/
+
+# Uploaded media (stored outside /public, served by src/app/uploads/[...path]/route.ts).
+# Back this folder up together with the database; it is not part of the code.
+/uploads/
+
+# Private files (candidate resumes). Never served by URL; back up with the database.
+/storage/

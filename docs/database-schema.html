@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSA Soft — Database Schema Diagrams</title>
+  <!-- Generated from docs/database-schema.md. Edit the .md and regenerate; do not edit diagrams here by hand. -->
+  <style>
+    :root { color-scheme: light; --ink:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#f6f8fa; --accent:#0969da; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#fff; }
+    header { padding:28px 32px 16px; border-bottom:1px solid var(--line); }
+    h1 { margin:0 0 6px; font-size:24px; }
+    header p { margin:0; color:var(--muted); }
+    nav { display:flex; flex-wrap:wrap; gap:8px; padding:14px 32px; border-bottom:1px solid var(--line); background:var(--bg); position:sticky; top:0; z-index:1; }
+    nav a { font-size:13px; color:var(--accent); text-decoration:none; padding:3px 10px; border:1px solid var(--line); border-radius:999px; background:#fff; }
+    nav a:hover { border-color:var(--accent); }
+    main { padding:8px 32px 48px; max-width:1400px; margin:0 auto; }
+    section { margin-top:32px; }
+    h2 { font-size:18px; margin:0 0 12px; }
+    .tag { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:#9a6700; background:#fff8c5; border:1px solid #d4a72c; border-radius:4px; padding:1px 6px; vertical-align:middle; }
+    .diagram { border:1px solid var(--line); border-radius:8px; padding:16px; overflow-x:auto; background:#fff; }
+    .diagram pre.mermaid { margin:0; text-align:center; }
+    .legend { font-size:13px; color:var(--muted); margin-top:12px; }
+    .legend code { background:var(--bg); padding:1px 5px; border-radius:4px; }
+    .error { color:#cf222e; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SSA Soft — Database Schema</h1>
+    <p>Diagrams from <code>docs/database-schema.md</code> · Prisma 6.19.3 · provider: MySQL / MariaDB. Field tables, data flows, permissions and the MySQL notes are in the .md file.</p>
+    <p class="legend"><code>||</code> exactly one · <code>|o</code> zero or one · <code>o{</code> zero or more · <code>}o--o{</code> many-to-many · PK / FK / UK = primary / foreign / unique key</p>
+  </header>
+  <nav>
+      <a href="#d1">Overview diagram</a>
+      <a href="#d2">Users &amp; Access</a>
+      <a href="#d3">Blog</a>
+      <a href="#d4">Case Studies</a>
+      <a href="#d5">Jobs &amp; Applications</a>
+      <a href="#d6">Shared (Media, Seo, Redirect)</a>
+  </nav>
+  <main>
+  <section id="d1">
+    <h2>1. Overview diagram</h2>
+    <div class="diagram"><pre class="mermaid">
+erDiagram
+    User |o--o| Author : "linked to"
+    User ||--o{ UserToken : "has"
+    User |o--o{ AuditLog : "performed"
+    User |o--o{ PostRevision : "saved"
+    User |o--o{ Media : "uploaded"
+    User |o--o{ Job : "created"
+    User |o--o{ CaseStudy : "created"
+    Author ||--o{ Post : "writes"
+    Post ||--o{ PostRevision : "has history"
+    Post }o--o{ Category : "filed under"
+    Post }o--o{ Tag : "tagged with"
+    Category |o--o{ Category : "parent of"
+    Post |o--o| Seo : "has SEO"
+    Job |o--o| Seo : "has SEO"
+    CaseStudy |o--o| Seo : "has SEO"
+    Job ||--o{ Application : "receives"
+    Industry |o--o{ CaseStudy : "classifies"
+    CaseStudy }o--o{ Service : "delivered"
+    CaseStudy ||--o{ CaseStudyMetric : "has"
+    CaseStudy ||--o{ CaseStudyImage : "gallery"
+    Media ||--o{ CaseStudyImage : "is"
+    Media |o--o{ Post : "featured image"
+    Media |o--o{ Author : "avatar"
+    Media |o--o{ CaseStudy : "featured image / logo"
+    Media |o--o{ Seo : "OG / Twitter image"
+
+    User {
+        String id PK
+        String email UK
+        Role role
+    }
+    UserToken {
+        String id PK
+        String userId FK
+        String tokenHash UK
+    }
+    AuditLog {
+        String id PK
+        String actorId FK "nullable"
+        String entityType
+        String entityId
+    }
+    Author {
+        String id PK
+        String userId FK, UK "nullable"
+        String slug UK
+        String avatarId FK "nullable"
+    }
+    Post {
+        String id PK
+        String slug UK
+        String authorId FK
+        String featuredImageId FK "nullable"
+        ContentStatus status
+    }
+    PostRevision {
+        String id PK
+        String postId FK
+        String savedById FK "nullable"
+    }
+    Category {
+        String id PK
+        String slug UK
+        String parentId FK "nullable"
+    }
+    Tag {
+        String id PK
+        String slug UK
+    }
+    CaseStudy {
+        String id PK
+        String slug UK
+        String industryId FK "nullable"
+        ContentStatus status
+    }
+    CaseStudyMetric {
+        String id PK
+        String caseStudyId FK
+    }
+    CaseStudyImage {
+        String caseStudyId PK, FK
+        String mediaId PK, FK
+    }
+    Industry {
+        String id PK
+        String slug UK
+    }
+    Service {
+        String id PK
+        String slug UK
+    }
+    Job {
+        String id PK
+        String slug UK
+        JobStatus status
+    }
+    Application {
+        String id PK
+        String jobId FK
+        ApplicationStatus status
+    }
+    Media {
+        String id PK
+        String url
+    }
+    Seo {
+        String id PK
+        String postId FK, UK "nullable"
+        String jobId FK, UK "nullable"
+        String caseStudyId FK, UK "nullable"
+    }
+    Redirect {
+        String id PK
+        String fromPath UK
+    }
+    </pre></div>
+  </section>
+
+  <section id="d2">
+    <h2>2.1 Users &amp; Access</h2>
+    <div class="diagram"><pre class="mermaid">
+erDiagram
+    User |o--o| Author : "linked to"
+    User ||--o{ UserToken : "has"
+    User |o--o{ AuditLog : "performed"
+
+    User {
+        String id PK "cuid"
+        String email UK "lowercase"
+        String name
+        String passwordHash "bcrypt"
+        Role role "default AUTHOR"
+        Boolean active "default true"
+        DateTime lastLoginAt "nullable"
+        DateTime passwordChangedAt "nullable"
+        Int sessionVersion "default 0"
+        Int failedLoginCount "default 0"
+        DateTime lockedUntil "nullable"
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    UserToken {
+        String id PK
+        String userId FK "cascade delete"
+        UserTokenType type
+        String tokenHash UK "SHA-256 hex"
+        DateTime expiresAt
+        DateTime usedAt "nullable"
+        DateTime createdAt
+    }
+    AuditLog {
+        String id PK
+        String actorId FK "nullable"
+        String action
+        String entityType
+        String entityId
+        Json changes "nullable"
+        String ip "nullable"
+        String userAgent "nullable"
+        DateTime createdAt
+    }
+    Author {
+        String id PK
+        String userId FK, UK "nullable"
+        String slug UK
+    }
+    </pre></div>
+  </section>
+
+  <section id="d3">
+    <h2>2.2 Blog</h2>
+    <div class="diagram"><pre class="mermaid">
+erDiagram
+    Author ||--o{ Post : "writes"
+    Media |o--o{ Author : "avatar"
+    Media |o--o{ Post : "featured image"
+    Post |o--o| Seo : "has SEO"
+    Post ||--o{ PostRevision : "has history"
+    Post }o--o{ Category : "filed under"
+    Post }o--o{ Tag : "tagged with"
+    Category |o--o{ Category : "parent of"
+
+    Author {
+        String id PK
+        String userId FK, UK "nullable"
+        String name
+        String slug UK
+        String bio "nullable"
+        String avatarId FK "nullable"
+        Int wpAuthorId UK "nullable"
+    }
+    Post {
+        String id PK
+        Int wpId UK "nullable"
+        String title
+        String slug UK
+        String excerpt "nullable"
+        Json content "TipTap JSON"
+        String contentHtml "LongText"
+        ContentStatus status "default DRAFT"
+        DateTime publishedAt "nullable"
+        DateTime scheduledAt "nullable"
+        String featuredImageId FK "nullable"
+        String authorId FK
+        String legacyPath "nullable"
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    PostRevision {
+        String id PK
+        String postId FK "cascade delete"
+        String title
+        Json content
+        String contentHtml "LongText"
+        String excerpt "nullable"
+        String savedById FK "nullable"
+        DateTime createdAt
+    }
+    Category {
+        String id PK
+        Int wpId UK "nullable"
+        String name
+        String slug UK
+        String description "nullable"
+        String parentId FK "nullable"
+    }
+    Tag {
+        String id PK
+        Int wpId UK "nullable"
+        String name
+        String slug UK
+    }
+    Seo {
+        String id PK
+        String postId FK, UK
+    }
+    Media {
+        String id PK
+    }
+    </pre></div>
+  </section>
+
+  <section id="d4">
+    <h2>2.3 Case Studies</h2>
+    <div class="diagram"><pre class="mermaid">
+erDiagram
+    Industry |o--o{ CaseStudy : "classifies"
+    CaseStudy }o--o{ Service : "delivered"
+    CaseStudy ||--o{ CaseStudyMetric : "has"
+    CaseStudy ||--o{ CaseStudyImage : "gallery"
+    Media ||--o{ CaseStudyImage : "is"
+    Media |o--o{ CaseStudy : "featured image / logo"
+    CaseStudy |o--o| Seo : "has SEO"
+    User |o--o{ CaseStudy : "created"
+
+    CaseStudy {
+        String id PK
+        String title
+        String slug UK
+        String summary "nullable"
+        String clientName
+        Boolean showClientName "default true"
+        String clientLogoId FK "nullable"
+        String industryId FK "nullable"
+        Json challenge
+        String challengeHtml "LongText"
+        Json solution
+        String solutionHtml "LongText"
+        Json results
+        String resultsHtml "LongText"
+        String featuredImageId FK "nullable"
+        ContentStatus status "default DRAFT"
+        Boolean featured "default false"
+        Int sortOrder "default 0"
+        DateTime publishedAt "nullable"
+        DateTime scheduledAt "nullable"
+        String createdById FK "nullable"
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    CaseStudyMetric {
+        String id PK
+        String caseStudyId FK "cascade delete"
+        String label
+        String value
+        String description "nullable"
+        Int sortOrder
+    }
+    CaseStudyImage {
+        String caseStudyId PK, FK "cascade delete"
+        String mediaId PK, FK "cascade delete"
+        Int sortOrder
+        String caption "nullable"
+    }
+    Industry {
+        String id PK
+        String name UK
+        String slug UK
+    }
+    Service {
+        String id PK
+        String name
+        String slug UK
+    }
+    Seo {
+        String id PK
+        String caseStudyId FK, UK
+    }
+    Media {
+        String id PK
+    }
+    User {
+        String id PK
+    }
+    </pre></div>
+  </section>
+
+  <section id="d5">
+    <h2>2.4 Jobs &amp; Applications</h2>
+    <div class="diagram"><pre class="mermaid">
+erDiagram
+    Job ||--o{ Application : "receives"
+    Job |o--o| Seo : "has SEO"
+    User |o--o{ Job : "created"
+
+    Job {
+        String id PK
+        String title
+        String slug UK
+        String location
+        EmploymentType employmentType "default FULL_TIME"
+        WorkMode workMode "default ONSITE"
+        String education "nullable"
+        Decimal experienceYears "nullable, e.g. 2.5"
+        Json description
+        Json requirements "nullable"
+        JobStatus status "default DRAFT"
+        DateTime postedAt "nullable"
+        DateTime closesAt "nullable"
+        String createdById FK "nullable"
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    Application {
+        String id PK
+        String jobId FK
+        String name
+        String email "lowercase"
+        String phone "nullable"
+        Decimal totalExperience "nullable, years"
+        Int noticePeriodDays "nullable"
+        Int expectedSalary "nullable, monthly"
+        String salaryCurrency "nullable, ISO 4217"
+        String resumeKey "private storage key"
+        String resumeFileName
+        Int resumeSize "bytes"
+        String resumeMimeType
+        String coverLetter "nullable"
+        ApplicationStatus status "default NEW"
+        String notes "nullable, HR only"
+        DateTime consentAt "nullable"
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    Seo {
+        String id PK
+        String jobId FK, UK
+    }
+    User {
+        String id PK
+    }
+    </pre></div>
+  </section>
+
+  <section id="d6">
+    <h2>2.5 Shared (Media, Seo, Redirect)</h2>
+    <div class="diagram"><pre class="mermaid">
+erDiagram
+    User |o--o{ Media : "uploaded"
+    Media |o--o{ Post : "featuredImage"
+    Media |o--o{ Author : "avatar"
+    Media |o--o{ CaseStudy : "featuredImage / clientLogo"
+    Media ||--o{ CaseStudyImage : "gallery item"
+    Media |o--o{ Seo : "ogImage / twitterImage"
+    Post |o--o| Seo : "owner"
+    Job |o--o| Seo : "owner"
+    CaseStudy |o--o| Seo : "owner"
+
+    Media {
+        String id PK
+        Int wpId UK "nullable"
+        String storageKey "nullable"
+        String url
+        String filename
+        String mimeType
+        Int width "nullable"
+        Int height "nullable"
+        Int size "bytes, nullable"
+        String alt "nullable"
+        String caption "nullable"
+        String uploadedById FK "nullable"
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    Seo {
+        String id PK
+        String postId FK, UK "nullable, cascade"
+        String jobId FK, UK "nullable, cascade"
+        String caseStudyId FK, UK "nullable, cascade"
+        String title "nullable"
+        String description "nullable"
+        String canonicalUrl "nullable"
+        String focusKeyword "nullable"
+        String ogTitle "nullable"
+        String ogDescription "nullable"
+        String ogImageId FK "nullable"
+        String twitterCard "default summary_large_image"
+        String twitterTitle "nullable"
+        String twitterDescription "nullable"
+        String twitterImageId FK "nullable"
+        Boolean noindex
+        Boolean nofollow
+        String schemaType "nullable"
+        Json schemaJson "nullable"
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    Redirect {
+        String id PK
+        String fromPath UK
+        String toPath
+        Int statusCode "default 301"
+        Int hits "default 0"
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    Post {
+        String id PK
+    }
+    Job {
+        String id PK
+    }
+    CaseStudy {
+        String id PK
+    }
+    Author {
+        String id PK
+    }
+    CaseStudyImage {
+        String mediaId PK, FK
+    }
+    User {
+        String id PK
+    }
+    </pre></div>
+  </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    if (window.mermaid) {
+      mermaid.initialize({ startOnLoad: false, theme: "default", securityLevel: "strict", er: { useMaxWidth: false } });
+      mermaid.run({ querySelector: "pre.mermaid" }).catch(function (e) { console.error(e); });
+    } else {
+      document.querySelector("main").insertAdjacentHTML("afterbegin",
+        '<p class="error">Mermaid could not be loaded from cdn.jsdelivr.net (offline?). The diagram source is shown as text.</p>');
+    }
+  </script>
+</body>
+</html>
