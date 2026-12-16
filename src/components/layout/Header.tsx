@@ -37,6 +37,8 @@ export default function Header() {
               <ChevronDown size={14} fill="currentColor" />
             </button>
           </div>
+          {/* Placeholder until the case studies pages exist. */}
+          <a className="hdr-link" href="#" onMouseEnter={() => setOpen(false)}>Case Studies</a>
           <Link className={cls("hdr-link", [inSection("/about-us/"), "on"])} href="/about-us/" onMouseEnter={() => setOpen(false)}
             aria-current={isPage("/about-us/") ? "page" : undefined}>About Us</Link>
           <Link className={cls("hdr-link", [inSection("/careers/"), "on"])} href="/careers/" onMouseEnter={() => setOpen(false)}
@@ -82,6 +84,7 @@ export default function Header() {
             <summary className={cls("", [i === currentCat, "is-current"])}>{c.label}</summary>
             {c.items.map((it) => <Link key={it.href} href={it.href} className={cls("", [isPage(it.href), "is-current"])}
               aria-current={isPage(it.href) ? "page" : undefined} onClick={() => setMobile(false)}>{it.label}</Link>)}</details>))}
+          <a href="#" onClick={() => setMobile(false)}>Case Studies</a>
           <Link href="/about-us/" className={cls("", [inSection("/about-us/"), "is-current"])} onClick={() => setMobile(false)}>About Us</Link>
           <Link href="/careers/" className={cls("", [inSection("/careers/"), "is-current"])} onClick={() => setMobile(false)}>Careers</Link>
           <Link href="/blog/" className={cls("", [inSection("/blog/"), "is-current"])} onClick={() => setMobile(false)}>Blog</Link>
