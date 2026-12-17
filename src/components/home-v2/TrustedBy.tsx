@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 
 type Logo = { src: string; name: string; width: number; height: number };
 
@@ -142,7 +142,7 @@ export default function TrustedBy() {
                       alt={clone ? "" : logo.name}
                       width={logo.width}
                       height={logo.height}
-                      style={{ width: logo.width, height: "auto" }}
+                      style={{ "--logo-w": logo.width } as CSSProperties}
                     />
                   </div>
                 );
