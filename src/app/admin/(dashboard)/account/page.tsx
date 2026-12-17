@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { requirePageUser } from "@/lib/authz";
 import { ROLE_LABEL } from "@/lib/roles";
 import { NameForm, PasswordForm } from "./AccountForms";
+import PublicProfileForm from "@/components/admin/PublicProfileForm";
+import { loadPublicProfile } from "@/lib/authors";
 
 export const metadata: Metadata = { title: "My account" };
 
@@ -19,6 +21,7 @@ export default async function AccountPage() {
       <div className="adm-side-layout">
         <div>
           <NameForm name={user.name} />
+          <PublicProfileForm profile={await loadPublicProfile({ id: me.id, name: user.name })} self />
           <PasswordForm email={user.email} />
         </div>
         <aside>

@@ -95,6 +95,7 @@ export async function saveJob(input: JobInput): Promise<ActionResult<{ id: strin
     const result = await db.$transaction(async (tx) => {
       const existing = data.id ? await tx.job.findUnique({ where: { id: data.id } }) : null;
       if (data.id && !existing) throw new ForbiddenError("This job no longer exists.");
+      if (existing?.trashedAt) throw new ForbiddenError("This job is in the Trash. Restore it before editing.");
 
       const slug = await uniqueJobSlug(tx, slugify(data.slug || data.title) || "job", existing?.id);
       const fields = {
@@ -151,13 +152,62 @@ function revalidateCareers(slug: string, oldSlug?: string) {
   revalidatePath("/sitemap.xml");
 }
 
+/**
+ * Moves a job to the Trash. It becomes a draft (so it leaves the careers page and sitemap and stops
+ * accepting applications) and remembers its status so Restore can put it back.
+ */
+export async function trashJob(id: string): Promise<ActionResult> {
+  try {
+    const user = await requireUser(HR_ROLES);
+    const job = await db.job.findUnique({ where: { id } });
+    if (!job) return { ok: false, error: "This job no longer exists." };
+    if (job.trashedAt) return { ok: true, data: undefined };
+    await db.$transaction([
+      db.job.update({ where: { id }, data: { trashedAt: new Date(), statusBeforeTrash: job.status, status: "DRAFT" } }),
+      db.auditLog.create({
+        data: { actorId: user.id, action: "job.trash", entityType: "Job", entityId: id, changes: { status: { from: job.status, to: "DRAFT" } } },
+      }),
+    ]);
+    revalidateCareers(job.slug);
+    return { ok: true, data: undefined };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/** Takes a job out of the Trash with the status it had before. */
+export async function restoreJob(id: string): Promise<ActionResult> {
+  try {
+    const user = await requireUser(HR_ROLES);
+    const job = await db.job.findUnique({ where: { id } });
+    if (!job) return { ok: false, error: "This job no longer exists." };
+    if (!job.trashedAt) return { ok: true, data: undefined };
+    const status = job.statusBeforeTrash ?? "DRAFT";
+    await db.$transaction([
+      db.job.update({
+        where: { id },
+        data: { trashedAt: null, statusBeforeTrash: null, status, ...(status === "OPEN" && !job.postedAt ? { postedAt: new Date() } : {}) },
+      }),
+      db.auditLog.create({
+        data: { actorId: user.id, action: "job.restore", entityType: "Job", entityId: id, changes: { status: { from: job.status, to: status } } },
+      }),
+    ]);
+    revalidateCareers(job.slug);
+    return { ok: true, data: undefined };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/** Permanently deletes a job that is already in the Trash. Jobs with applications are kept (the applications belong to them). */
 export async function deleteJob(id: string): Promise<ActionResult> {
   try {
     const user = await requireUser(HR_ROLES);
     const job = await db.job.findUnique({ where: { id }, include: { _count: { select: { applications: true } } } });
     if (!job) return { ok: true, data: undefined };
+    if (!job.trashedAt) return { ok: false, error: "Move the job to the Trash first, then delete it from there." };
     if (job._count.applications > 0) {
-      return { ok: false, error: `This job has ${job._count.applications} application(s), so it can't be deleted. Set its status to Closed instead.` };
+      return { ok: false, error: `This job has ${job._count.applications} application(s), so it can't be permanently deleted. It can stay in the Trash, where it is hidden from the site.` };
     }
     await db.$transaction([
       db.job.delete({ where: { id } }), // cascades to its Seo row

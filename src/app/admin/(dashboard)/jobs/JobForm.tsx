@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { JSONContent } from "@tiptap/react";
 import RichTextEditor from "@/components/admin/RichTextEditor";
-import { deleteJob, saveJob, type JobInput } from "./actions";
+import { saveJob, trashJob, type JobInput } from "./actions";
 import { EMPLOYMENT_TYPES, jobPath, WORK_MODES } from "@/lib/jobs";
 import { slugify } from "@/lib/slug";
 
@@ -86,10 +86,11 @@ export default function JobForm({ initial, applicationCount }: Props) {
     });
   };
 
-  const onDelete = () => {
-    if (!v.id || !window.confirm("Delete this job permanently?")) return;
+  // Moves the job to the Trash (it leaves the careers page); it can be restored or permanently deleted from there.
+  const onTrash = () => {
+    if (!v.id) return;
     startTransition(async () => {
-      const res = await deleteJob(v.id!);
+      const res = await trashJob(v.id!);
       if (!res.ok) return setMessage({ kind: "error", text: res.error });
       router.replace("/admin/jobs/");
     });
@@ -184,16 +185,26 @@ export default function JobForm({ initial, applicationCount }: Props) {
               <option value="CLOSED">Closed</option>
             </select>
           </label>
-          <label>Applications close on <small>(optional)</small>
+          <label>Last day to apply <small>(optional)</small>
             <input type="date" value={toDateInput(v.closesAt)} className={errors.closesAt ? "is-invalid" : ""}
               onChange={(e) => {
                 const val = e.target.value;
                 // End of the selected day in the admin's time zone.
                 set("closesAt", val ? new Date(`${val}T23:59:59`).toISOString() : null);
               }} />
+            <small className="adm-muted">
+              {v.closesAt
+                ? "Candidates can apply until the end of this day. After that the job is removed from the careers page and stops accepting applications."
+                : "Leave empty to keep the job open until you close it."}
+            </small>
             {err("closesAt")}
           </label>
-          {initial.postedAt && <p className="adm-muted">Posted {new Date(initial.postedAt).toLocaleDateString()}</p>}
+          {/* Fixed locale so server and browser agree; the browser's time zone may still change the day. */}
+          {initial.postedAt && (
+            <p className="adm-muted" suppressHydrationWarning>
+              Posted {new Date(initial.postedAt).toLocaleDateString("en-GB", { dateStyle: "medium" })}
+            </p>
+          )}
           <div className="adm-publish-actions">
             {/* Save applies whichever status is selected above (e.g. pick Closed, then Save). */}
             <button type="button" className={`adm-btn${initial.status === "OPEN" ? " adm-btn-primary" : ""}`} disabled={pending} onClick={() => submit(v.status)}>
@@ -209,11 +220,9 @@ export default function JobForm({ initial, applicationCount }: Props) {
           {v.id && initial.status !== "DRAFT" && (
             <p><a href={jobPath(v.slug)} target="_blank" rel="noopener">View on careers page ↗</a></p>
           )}
-          {v.id && (applicationCount > 0 ? (
-            <p className="adm-muted">This job has {applicationCount} application(s), so it can only be closed, not deleted.</p>
-          ) : (
-            <button type="button" className="adm-link-danger" disabled={pending} onClick={onDelete}>Delete permanently</button>
-          ))}
+          {v.id && (
+            <button type="button" className="adm-link-danger" disabled={pending} onClick={onTrash}>Move to Trash</button>
+          )}
         </section>
 
         {v.id && (

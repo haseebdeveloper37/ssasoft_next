@@ -6,6 +6,8 @@ import { requirePageUser, USER_ADMIN_ROLES } from "@/lib/authz";
 import { ROLE_LABEL, ROLES } from "@/lib/roles";
 import UserForm from "../UserForm";
 import SecurityPanel from "../SecurityPanel";
+import PublicProfileForm from "@/components/admin/PublicProfileForm";
+import { loadPublicProfile } from "@/lib/authors";
 import { STATUS_LABEL, statusSelect, userStatus } from "../status";
 
 export const metadata: Metadata = { title: "Edit User" };
@@ -15,6 +17,7 @@ const fmt = (d: Date | null | undefined) => (d ? d.toLocaleString("en-GB", { dat
 const ACTION_LABEL: Record<string, string> = {
   "user.create": "Account created",
   "user.update": "Profile updated",
+  "user.profile": "Public profile updated",
   "user.role_change": "Role changed",
   "user.activate": "Account activated",
   "user.deactivate": "Account deactivated",
@@ -81,6 +84,8 @@ export default async function EditUserPage({ params, searchParams }: {
         <div>
           <UserForm mode="edit" roles={ROLES} isSelf={isSelf}
             user={{ id: user.id, name: user.name, email: user.email, role: user.role, active: user.active }} />
+
+          <PublicProfileForm profile={await loadPublicProfile(user)} self={isSelf} />
 
           <section className="adm-box">
             <h2>Activity</h2>

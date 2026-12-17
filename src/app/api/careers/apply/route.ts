@@ -6,6 +6,7 @@ import { deleteResume, ResumeError, saveResume } from "@/lib/resumes";
 import { isAcceptingApplications } from "@/lib/jobs-data";
 import { MAX_RESUME_BYTES, NOTICE_PERIODS, RESUME_LIMIT_LABEL, SALARY_CURRENCIES } from "@/lib/jobs";
 import { SITE_URL } from "@/lib/seo";
+import { verifyRecaptcha } from "@/lib/recaptcha";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,6 +71,15 @@ export async function POST(req: Request) {
     return reply({ ok: false, message: "Invalid request." }, 400);
   }
   if (String(form.get("website") ?? "")) return reply({ ok: true, message: "Your application has been received." }, 200); // bot
+
+  const captcha = await verifyRecaptcha(form.get("recaptchaToken"), "apply", ip);
+  if (captcha.verdict === "fail") {
+    console.warn("[apply] blocked by reCAPTCHA:", captcha.reason);
+    return reply(
+      { ok: false, message: "We couldn't confirm this application was sent by a person. Please refresh the page and try again, or email your resume to contactus@ssasoft.com." },
+      403,
+    );
+  }
 
   const field = (k: string) => (typeof form.get(k) === "string" ? (form.get(k) as string) : undefined);
   const parsed = schema.safeParse({

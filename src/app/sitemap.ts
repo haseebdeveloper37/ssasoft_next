@@ -19,12 +19,13 @@ import { getSitemapEntries } from "@/lib/blog-data";
 import { db } from "@/lib/db";
 import { openJobWhere } from "@/lib/jobs-data";
 import { jobPath } from "@/lib/jobs";
+import { caseStudyPath, getCaseStudySitemapEntries } from "@/lib/case-studies/data";
 
 // Rebuilt at most hourly; publishing a post also refreshes it (see admin post actions).
 export const revalidate = 3600;
 
 // Only pages with real content are listed; placeholder service pages are noindex.
-const staticPages = ["/", "/about-us/", "/services/", "/careers/", "/contact-us/"];
+const staticPages = ["/", "/about-us/", "/services/", "/careers/", "/contact-us/", "/case-studies/"];
 
 const servicePages = [
   aiDevelopment,
@@ -65,6 +66,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     pages.push(...jobs.map((j) => ({ url: `${SITE_URL}${jobPath(j.slug)}`, lastModified: j.updatedAt, changeFrequency: "weekly" as const, priority: 0.6 })));
   } catch (err) {
     console.error("[sitemap] job entries skipped:", err);
+  }
+  try {
+    const caseStudies = await getCaseStudySitemapEntries();
+    pages.push(...caseStudies.map((c) => ({ url: `${SITE_URL}${caseStudyPath(c.slug)}`, lastModified: c.updatedAt, changeFrequency: "monthly" as const, priority: 0.7 })));
+  } catch (err) {
+    console.error("[sitemap] case study entries skipped:", err);
   }
   return pages;
 }

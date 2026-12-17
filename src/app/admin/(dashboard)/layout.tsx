@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requirePageUser, BLOG_ROLES, BLOG_MANAGER_ROLES, HR_ROLES, USER_ADMIN_ROLES } from "@/lib/authz";
+import { requirePageUser, BLOG_ROLES, BLOG_MANAGER_ROLES, CASE_STUDY_ROLES, HR_ROLES, SUBMISSION_ROLES, USER_ADMIN_ROLES } from "@/lib/authz";
 import { ROLE_LABEL } from "@/lib/roles";
 import { db } from "@/lib/db";
 import { logout } from "../login/actions";
@@ -7,7 +7,11 @@ import { logout } from "../login/actions";
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requirePageUser();
   const isHr = HR_ROLES.includes(user.role);
-  const newApplications = isHr ? await db.application.count({ where: { status: "NEW" } }) : 0;
+  const canSeeSubmissions = SUBMISSION_ROLES.includes(user.role);
+  const [newApplications, newSubmissions] = await Promise.all([
+    isHr ? db.application.count({ where: { status: "NEW" } }) : 0,
+    canSeeSubmissions ? db.formSubmission.count({ where: { status: "NEW" } }) : 0,
+  ]);
 
   return (
     <div className="adm-shell">
@@ -22,6 +26,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
               {BLOG_MANAGER_ROLES.includes(user.role) && <Link href="/admin/categories/">Categories</Link>}
             </div>
           )}
+          {CASE_STUDY_ROLES.includes(user.role) && (
+            <div className="adm-nav-group">
+              <span>Case Studies</span>
+              <Link href="/admin/case-studies/">All Case Studies</Link>
+              <Link href="/admin/case-studies/new/">Add New Case Study</Link>
+            </div>
+          )}
           {isHr && (
             <div className="adm-nav-group">
               <span>Jobs</span>
@@ -30,6 +41,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <Link href="/admin/applications/">
                 Applications{newApplications > 0 && <b className="adm-nav-count" aria-label={`${newApplications} new`}>{newApplications}</b>}
               </Link>
+            </div>
+          )}
+          {canSeeSubmissions && (
+            <div className="adm-nav-group">
+              <span>Forms</span>
+              <Link href="/admin/submissions/">
+                Submissions{newSubmissions > 0 && <b className="adm-nav-count" aria-label={`${newSubmissions} new`}>{newSubmissions}</b>}
+              </Link>
+              <Link href="/admin/submissions/?form=NEWSLETTER">Newsletter Sign-ups</Link>
             </div>
           )}
           {USER_ADMIN_ROLES.includes(user.role) && (

@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { MailerConfigError, sendMail } from "@/lib/mailer";
 import { contactSchema, type ContactResponse } from "@/lib/forms/contact";
+import { markSubmissionEmailed, recordSubmission, spamNote } from "@/lib/submissions-server";
+import { verifyRecaptcha } from "@/lib/recaptcha";
+import { SITE_URL } from "@/lib/seo";
 
 export const runtime = "nodejs"; // nodemailer needs Node APIs
 export const dynamic = "force-dynamic";
@@ -73,6 +76,18 @@ export async function POST(request: Request) {
   }
 
   const d = parsed.data;
+  const captcha = await verifyRecaptcha((json as { recaptchaToken?: unknown }).recaptchaToken, "contact", ip);
+  const fields = { form: "CONTACT" as const, source: d.source, name: d.name, email: d.email, phone: d.phone, company: d.company, service: d.service, message: d.message };
+
+  if (captcha.verdict === "fail") {
+    // Likely a bot: keep it in the dashboard's Spam tab (in case it's a real person) but don't email the team.
+    await recordSubmission({ ...fields, status: "SPAM", recaptchaScore: captcha.score, notes: spamNote(captcha.reason) }, request);
+    return reply({ ok: true, message: "Thank you! Your message has been sent. We'll get back to you shortly." }, 200);
+  }
+
+  // Save first, so the lead is kept even if the email below fails.
+  const submissionId = await recordSubmission({ ...fields, recaptchaScore: captcha.score }, request);
+
   const rows: [string, string][] = [
     ["Name", d.name],
     ["Email", d.email],
@@ -81,13 +96,16 @@ export async function POST(request: Request) {
     ["Service", d.service],
   ];
 
-  const text = `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nMessage:\n${d.message}\n`;
+  const dashboardUrl = submissionId ? `${SITE_URL}/admin/submissions/${submissionId}/` : null;
+  const text = `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nMessage:\n${d.message}\n${dashboardUrl ? `\nView in dashboard: ${dashboardUrl}\n` : ""}`;
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#222">
 <table cellpadding="0" cellspacing="0" style="border-collapse:collapse">${rows
     .map(([k, v]) => `<tr><td style="padding:0 24px 10px 0;font-weight:bold;vertical-align:top;white-space:nowrap">${k}</td><td style="padding:0 0 10px;vertical-align:top">${escapeHtml(v)}</td></tr>`)
     .join("")}</table>
 <p style="margin:8px 0 6px;font-weight:bold">Message</p>
-<p style="margin:0;white-space:pre-wrap">${escapeHtml(d.message)}</p></div>`;
+<p style="margin:0;white-space:pre-wrap">${escapeHtml(d.message)}</p>${
+    dashboardUrl ? `\n<p style="margin:18px 0 0"><a href="${escapeHtml(dashboardUrl)}">View in dashboard</a></p>` : ""
+  }</div>`;
 
   try {
     await sendMail({
@@ -96,12 +114,16 @@ export async function POST(request: Request) {
       html,
       replyTo: d.email,
     });
+    await markSubmissionEmailed(submissionId);
   } catch (err) {
     console.error("[contact] email failed:", err instanceof MailerConfigError ? err.message : err);
-    return reply(
-      { ok: false, message: "Sorry, we couldn't send your message right now. Please try again or email us at contactus@ssasoft.com." },
-      500,
-    );
+    // The lead is saved in the dashboard (flagged "email not sent"), so the visitor doesn't need to resend.
+    if (!submissionId) {
+      return reply(
+        { ok: false, message: "Sorry, we couldn't send your message right now. Please try again or email us at contactus@ssasoft.com." },
+        500,
+      );
+    }
   }
 
   return reply({ ok: true, message: "Thank you! Your message has been sent. We'll get back to you shortly." }, 200);

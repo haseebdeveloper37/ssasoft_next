@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import { MAX_RESUME_BYTES, NOTICE_PERIODS, RESUME_ACCEPT, RESUME_LIMIT_LABEL, SALARY_CURRENCIES } from "@/lib/jobs";
+import { getRecaptchaToken, preloadRecaptcha } from "@/lib/forms/recaptcha";
+import RecaptchaNotice from "@/components/forms/RecaptchaNotice";
 
 type Result = { ok: boolean; message: string; fieldErrors?: Record<string, string> };
 
@@ -29,6 +31,7 @@ export default function ApplyForm({ jobId, jobTitle }: { jobId: string; jobTitle
     setStatus("sending");
     setResult(null);
     try {
+      data.set("recaptchaToken", await getRecaptchaToken("apply"));
       const res = await fetch("/api/careers/apply/", { method: "POST", body: data });
       const json = (await res.json().catch(() => null)) as Result | null;
       const r = json ?? { ok: false, message: "Something went wrong. Please try again." };
@@ -51,7 +54,7 @@ export default function ApplyForm({ jobId, jobTitle }: { jobId: string; jobTitle
   }
 
   return (
-    <form ref={formRef} className="job-form" onSubmit={onSubmit} noValidate={false}>
+    <form ref={formRef} className="job-form" onSubmit={onSubmit} onFocus={preloadRecaptcha} noValidate={false}>
       {/* Honeypot: hidden from people, often filled in by bots. */}
       <div className="job-hp" aria-hidden="true">
         <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
@@ -114,6 +117,7 @@ export default function ApplyForm({ jobId, jobTitle }: { jobId: string; jobTitle
 
       {result && !result.ok && <p className="job-form-error" role="alert">{result.message}</p>}
       <button className="job-submit" disabled={status === "sending"}>{status === "sending" ? "Submitting…" : "Submit application"}</button>
+      <RecaptchaNotice />
     </form>
   );
 }

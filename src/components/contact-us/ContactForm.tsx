@@ -4,6 +4,7 @@ import { useContactForm } from "@/lib/forms/useContactForm";
 import FieldError from "@/lib/forms/FieldError";
 import { MESSAGE_MAX, NAME_MAX, PHONE_MAX } from "@/lib/forms/contact";
 import SendArrow from "./SendArrow";
+import RecaptchaNotice from "@/components/forms/RecaptchaNotice";
 
 const services = [
   "Web Development",
@@ -16,10 +17,10 @@ const services = [
 ];
 
 export default function ContactForm() {
-  const { status, notice, handleSubmit, sending, errors, errorId, field } = useContactForm("contact-page");
+  const { status, notice, handleSubmit, onFocus, sending, errors, errorId, field } = useContactForm("contact-page");
 
   return (
-    <form className="cu-form" onSubmit={handleSubmit} aria-label="Contact form" aria-busy={sending} noValidate>
+    <form className="cu-form" onSubmit={handleSubmit} onFocus={onFocus} aria-label="Contact form" aria-busy={sending} noValidate>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="form-hp" />
       <div className="cu-field">
         <label htmlFor="cu-name">Full name *</label>
@@ -66,6 +67,7 @@ export default function ContactForm() {
       <p className={`cu-form-notice cu-full form-notice--${status}`} role="status" aria-live="polite">
         {notice}
       </p>
+      <RecaptchaNotice className="cu-full" />
     </form>
   );
 }

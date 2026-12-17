@@ -25,6 +25,7 @@ export default function Footer() {
           <Link href="/about-us/">About Us</Link>
           <Link href="/contact-us/">Contact Us</Link>
           <Link href="/careers/">Careers</Link>
+          <Link href="/case-studies/">Case Studies</Link>
           <Link href="/blog/">Blog</Link>
         </div>
         <div className="ftr-column">

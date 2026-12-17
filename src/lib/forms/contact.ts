@@ -11,7 +11,7 @@ const PHONE_CHARS = /^[+()\d\s.-]+$/;
 
 /** One schema for every enquiry form: the browser checks it before sending, and the API checks it again. */
 export const contactSchema = z.object({
-  source: z.enum(["home-hero", "contact-page", "home-v1-contact"]),
+  source: z.enum(["home-hero", "contact-page", "home-v1-contact", "case-studies"]),
   name: z
     .string({ error: "Please enter your full name." })
     .trim()

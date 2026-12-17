@@ -35,7 +35,7 @@ The marker next to an entity tells you **how many of that entity** sit on that s
 
 ### Table naming
 
-Every model maps to a lowercase snake_case table (`Post` → `posts`, `CaseStudyImage` → `case_study_images`). MySQL on Windows lowercases table names, while MySQL on Linux treats them as case-sensitive. With lowercase names, a database dumped from XAMPP imports unchanged on a Linux server. In code you always use the model names (`prisma.post`, `prisma.caseStudy`).
+Every model maps to a lowercase snake_case table (`Post` → `posts`, `CaseStudy` → `case_studies`). MySQL on Windows lowercases table names, while MySQL on Linux treats them as case-sensitive. With lowercase names, a database dumped from XAMPP imports unchanged on a Linux server. In code you always use the model names (`prisma.post`, `prisma.caseStudy`).
 
 ---
 
@@ -63,9 +63,6 @@ erDiagram
     Job ||--o{ Application : "receives"
     Industry |o--o{ CaseStudy : "classifies"
     CaseStudy }o--o{ Service : "delivered"
-    CaseStudy ||--o{ CaseStudyMetric : "has"
-    CaseStudy ||--o{ CaseStudyImage : "gallery"
-    Media ||--o{ CaseStudyImage : "is"
     Media |o--o{ Post : "featured image"
     Media |o--o{ Author : "avatar"
     Media |o--o{ CaseStudy : "featured image / logo"
@@ -119,14 +116,6 @@ erDiagram
         String slug UK
         String industryId FK "nullable"
         ContentStatus status
-    }
-    CaseStudyMetric {
-        String id PK
-        String caseStudyId FK
-    }
-    CaseStudyImage {
-        String caseStudyId PK, FK
-        String mediaId PK, FK
     }
     Industry {
         String id PK
@@ -306,9 +295,6 @@ erDiagram
 erDiagram
     Industry |o--o{ CaseStudy : "classifies"
     CaseStudy }o--o{ Service : "delivered"
-    CaseStudy ||--o{ CaseStudyMetric : "has"
-    CaseStudy ||--o{ CaseStudyImage : "gallery"
-    Media ||--o{ CaseStudyImage : "is"
     Media |o--o{ CaseStudy : "featured image / logo"
     CaseStudy |o--o| Seo : "has SEO"
     User |o--o{ CaseStudy : "created"
@@ -322,12 +308,7 @@ erDiagram
         Boolean showClientName "default true"
         String clientLogoId FK "nullable"
         String industryId FK "nullable"
-        Json challenge
-        String challengeHtml "LongText"
-        Json solution
-        String solutionHtml "LongText"
-        Json results
-        String resultsHtml "LongText"
+        Json content "all page sections"
         String featuredImageId FK "nullable"
         ContentStatus status "default DRAFT"
         Boolean featured "default false"
@@ -335,22 +316,10 @@ erDiagram
         DateTime publishedAt "nullable"
         DateTime scheduledAt "nullable"
         String createdById FK "nullable"
+        DateTime trashedAt "nullable"
+        ContentStatus statusBeforeTrash "nullable"
         DateTime createdAt
         DateTime updatedAt
-    }
-    CaseStudyMetric {
-        String id PK
-        String caseStudyId FK "cascade delete"
-        String label
-        String value
-        String description "nullable"
-        Int sortOrder
-    }
-    CaseStudyImage {
-        String caseStudyId PK, FK "cascade delete"
-        String mediaId PK, FK "cascade delete"
-        Int sortOrder
-        String caption "nullable"
     }
     Industry {
         String id PK
@@ -438,7 +407,6 @@ erDiagram
     Media |o--o{ Post : "featuredImage"
     Media |o--o{ Author : "avatar"
     Media |o--o{ CaseStudy : "featuredImage / clientLogo"
-    Media ||--o{ CaseStudyImage : "gallery item"
     Media |o--o{ Seo : "ogImage / twitterImage"
     Post |o--o| Seo : "owner"
     Job |o--o| Seo : "owner"
@@ -504,9 +472,6 @@ erDiagram
     Author {
         String id PK
     }
-    CaseStudyImage {
-        String mediaId PK, FK
-    }
     User {
         String id PK
     }
@@ -524,6 +489,8 @@ erDiagram
 | `EmploymentType` | `FULL_TIME`, `PART_TIME`, `INTERNSHIP` | `Job.employmentType` |
 | `WorkMode` | `ONSITE`, `HYBRID`, `REMOTE` | `Job.workMode` |
 | `ApplicationStatus` | `NEW`, `REVIEWING`, `SHORTLISTED`, `INTERVIEW`, `REJECTED`, `HIRED` | `Application.status` |
+| `FormType` | `CONTACT`, `NEWSLETTER` | `FormSubmission.form` |
+| `SubmissionStatus` | `NEW`, `CONTACTED`, `CLOSED`, `SPAM` | `FormSubmission.status` |
 | `UserTokenType` | `PASSWORD_RESET`, `INVITE` | `UserToken.type` |
 
 On MySQL each enum is an inline `ENUM(...)` column. Adding a value later is an `ALTER TABLE`, which Prisma generates.
@@ -686,8 +653,8 @@ An Author who still has posts **cannot be deleted** (Restrict). Reassign the pos
 
 ### 4.9 CaseStudy — `case_studies`
 
-**What:** a portfolio case study: client, industry, services delivered, challenge → solution → results, headline metrics, and images.
-**Why:** the three story sections follow the same TipTap JSON plus rendered HTML pattern as posts. Industry and services are separate tables so the public page can filter on them and the admin can offer dropdowns.
+**What:** a portfolio case study: client, industry, archive-card fields, and every section of its page.
+**Why:** the page is a fixed template of structured sections (hero, project glimpse, overview + diagram, challenges with their solutions, features, tech stack, results + screenshots, before/after, CTA). They are only ever read together, so they live in one `content` JSON document whose shape is defined and validated by `src/lib/case-studies/content.ts` (the dashboard form, the save action and the public page all use it). Columns are kept for what the archive page sorts or filters on. Industry is a separate table because it drives the archive filter tabs.
 
 | Field | Type | Required | MySQL type | Notes |
 |---|---|---|---|---|
@@ -699,43 +666,22 @@ An Author who still has posts **cannot be deleted** (Restrict). Reassign the pos
 | showClientName | Boolean | ✔ | | Default `true`. Set to `false` for NDA clients; the industry is shown instead. |
 | clientLogoId | String | — | | FK → Media |
 | industryId | String | — | | FK → Industry (set to null on delete) |
-| challenge / solution / results | Json | ✔ | JSON | TipTap |
-| challengeHtml / solutionHtml / resultsHtml | String | ✔ | LONGTEXT | Rendered HTML |
+| content | Json | ✔ | JSON | All page sections; plain text and image references (`{url, alt, width, height}` of uploaded media), validated on save |
 | featuredImageId | String | — | | FK → Media |
 | status | ContentStatus | ✔ | ENUM | Default `DRAFT` |
 | featured | Boolean | ✔ | | Default `false`. Shown on the homepage and services pages. |
 | sortOrder | Int | ✔ | | Default 0. Manual ordering. |
 | publishedAt / scheduledAt | DateTime | — | | Same rules as Post |
 | createdById | String | — | | FK → User |
+| trashedAt / statusBeforeTrash | DateTime / ContentStatus | — | | Trash, same rules as Post |
 | createdAt / updatedAt | DateTime | ✔ | | |
 
-**Indexes:** `(status, publishedAt)`, `(status, scheduledAt)`, `(featured, sortOrder)`.
-**Relations:** `industry`, `services` (m-n), `metrics`, `gallery`, `clientLogo`, `featuredImage`, `seo`, `createdBy`.
+**Indexes:** `(trashedAt)`, `(status, publishedAt)`, `(status, scheduledAt)`, `(featured, sortOrder)`.
+**Relations:** `industry`, `services` (m-n), `clientLogo`, `featuredImage`, `seo`, `createdBy`.
 
-### 4.10 CaseStudyMetric — `case_study_metrics`
+### 4.10 / 4.11 (removed)
 
-**What:** one headline result, e.g. label "Page load time" with value "-62%". **Why:** metrics are ordered, edited one at a time, and reused on cards. `value` is a string so it can hold "3x", "<200 ms" or "+45%".
-
-| Field | Type | Required | MySQL type | Notes |
-|---|---|---|---|---|
-| id | String | ✔ | | PK |
-| caseStudyId | String | ✔ | | FK, cascade delete |
-| label | String | ✔ | VARCHAR(255) | |
-| value | String | ✔ | VARCHAR(100) | |
-| description | String | — | TEXT | |
-| sortOrder | Int | ✔ | | Default 0 |
-
-### 4.11 CaseStudyImage — `case_study_images`
-
-**What:** the ordered gallery of a case study. It is an explicit join between CaseStudy and Media.
-**Why:** each image needs its own position and caption, which an implicit many-to-many table cannot store.
-
-| Field | Type | Required | MySQL type | Notes |
-|---|---|---|---|---|
-| caseStudyId | String | ✔ | | PK part. FK, cascade delete. |
-| mediaId | String | ✔ | | PK part. FK, cascade delete (the gallery item is removed if the image is deleted). |
-| sortOrder | Int | ✔ | | Default 0 |
-| caption | String | — | VARCHAR(500) | |
+`case_study_metrics` and `case_study_images` were dropped in migration `case_study_sections`: results and screenshots are part of `case_studies.content`.
 
 ### 4.12 Industry — `industries` · Service — `services`
 
@@ -832,7 +778,7 @@ A job that has applications cannot be deleted (Restrict). Close it instead.
 | uploadedById | String | — | | FK → User |
 | createdAt / updatedAt | DateTime | ✔ | | |
 
-**Delete behaviour:** deleting a Media row sets every reference to it to null (featured images, avatars, logos, OG and Twitter images) and removes it from case-study galleries. The admin should show where an image is used before allowing the delete.
+**Delete behaviour:** deleting a Media row sets every reference to it to null (featured images, avatars, logos, OG and Twitter images). Case-study section images are stored as URLs inside `case_studies.content`, so check those before deleting a file. The admin should show where an image is used before allowing the delete.
 
 ### 4.16 Seo — `seo`
 
@@ -873,6 +819,39 @@ A job that has applications cannot be deleted (Restrict). Close it instead.
 | statusCode | Int | ✔ | | Default 301. The app allows 301/302/307/308/410. |
 | hits | Int | ✔ | | Default 0 |
 | createdAt / updatedAt | DateTime | ✔ | | |
+
+### 4.18 FormSubmission — `form_submissions`
+
+**What:** one submission of a public form: an enquiry (contact form on the home, contact and case-studies pages) or a blog newsletter sign-up.
+**Why:** the forms email the team inbox, but email can fail or get lost. Each submission is **saved first**, then emailed, so every lead is kept and can be followed up in the dashboard (**Forms → Submissions**). Career applications are not stored here; they are `Application` rows.
+
+| Field | Type | Required | MySQL type | Notes |
+|---|---|---|---|---|
+| id | String | ✔ | | PK |
+| form | FormType | ✔ | ENUM | `CONTACT` or `NEWSLETTER` |
+| source | String | ✔ | VARCHAR(50) | Where it was sent from: `home-hero`, `home-v1-contact`, `contact-page`, `case-studies`, `blog` |
+| name | String | — | VARCHAR(100) | Not collected by the newsletter form |
+| email | String | ✔ | VARCHAR(254) | Lowercase. Not unique: one person may write several times. |
+| phone | String | — | VARCHAR(50) | |
+| company | String | — | VARCHAR(200) | |
+| service | String | — | VARCHAR(100) | The service chosen on the enquiry form |
+| message | String | — | TEXT | |
+| status | SubmissionStatus | ✔ | ENUM | Default `NEW`. The "All" list hides `SPAM`. |
+| notes | String | — | TEXT | Internal follow-up notes |
+| emailSent | Boolean | ✔ | | Default false; set true once the notification email is sent. False = follow up from the dashboard. |
+| recaptchaScore | Float | — | DOUBLE | Google reCAPTCHA v3 score, 0.0 (bot) – 1.0 (human). Null when reCAPTCHA is off or Google was unreachable. Under `RECAPTCHA_MIN_SCORE` (default 0.5), or with a missing/invalid token, the row is saved as `SPAM` with a note and no email is sent. |
+| pageUrl | String | — | VARCHAR(1024) | The page's Referer header, when sent |
+| ip | String | — | VARCHAR(45) | For spotting spam |
+| userAgent | String | — | VARCHAR(512) | |
+| createdAt / updatedAt | DateTime | ✔ | | |
+
+**Indexes:**
+
+- `(form, status, createdAt)`: e.g. new enquiries, newest first.
+- `(status, createdAt)`: all new submissions (the sidebar count).
+- `(email)`: "has this person written before?"
+
+**If email fails:** the visitor is still told their message was sent when the row was saved, because the team can see it in the dashboard (flagged "Email not sent"). They see an error only when both the database and the email fail.
 
 ---
 
@@ -972,12 +951,12 @@ Optionally, email the candidate when the status becomes `INTERVIEW` or `REJECTED
 | Delete a… | Effect |
 |---|---|
 | Post | Its `seo` and `post_revisions` rows are deleted, and its join-table rows are removed |
-| CaseStudy | Its `seo`, `case_study_metrics`, `case_study_images` and join-table rows are deleted |
+| CaseStudy | Its `seo` and join-table rows are deleted (uploaded images stay in the media library) |
 | Job with applications | **Blocked.** Close the job instead. |
 | Job without applications | Its `seo` row is deleted |
 | Author with posts | **Blocked** |
 | User | Tokens deleted; every other reference set to null |
-| Media | References set to null; gallery rows removed |
+| Media | References set to null (images inside `case_studies.content` are plain URLs and are not updated) |
 | Category | Children's `parentId` set to null; join rows removed |
 | Industry | `case_studies.industryId` set to null |
 | Tag / Service | Join rows removed |
@@ -999,10 +978,11 @@ Optionally, email the candidate when the status becomes `INTERVIEW` or `REJECTED
 | Blog — Revisions | R, restore | R, restore | R, restore on *own* posts | — |
 | SEO (on posts / case studies) | CRUD | CRUD | U on *own* posts | — |
 | SEO (on jobs) | CRUD | — | — | CRUD |
-| **Case Studies** (+ metrics, gallery, industries, services) | CRUDP | CRUDP | — | — |
+| **Case Studies** (+ industries) | CRUDP | CRUDP | — | — |
 | **Jobs — Jobs** | CRUDP | — | — | CRUDP |
 | Jobs — Applications | R, U, P, D | — | — | R, U, P |
 | Jobs — Resume download | ✔ | — | — | ✔ |
+| **Form submissions** (enquiries, newsletter sign-ups, CSV export) | R, U, P, D | — | — | — |
 | **Media library** | CRUD | CRUD | C, R; U and D *own* (only if unused) | C, R |
 | **Redirects** | CRUD | CRUD | — | — |
 | **Users** (add, edit, roles, deactivate, delete, reset passwords) | CRUD | — | — | — |
@@ -1012,6 +992,7 @@ Optionally, email the candidate when the status becomes `INTERVIEW` or `REJECTED
 Rules:
 
 - **Authors publish directly.** They can publish, edit and unpublish (archive) **their own** posts. They cannot touch other authors' posts.
+- **Form submissions hold visitors' contact details**, so only Administrators can see, export or delete them. Widen `SUBMISSION_ROLES` in `src/lib/authz.ts` to give another role access.
 - **Applications hold personal data.** Only Administrators can hard-delete them, for data-removal requests. HR rejects instead.
 - **The last active Administrator** can never be demoted, disabled or deleted. Nobody can change their own role or deactivate/delete themselves.
 - **Super Admin was merged into Administrator** (migration `merge_super_admin_into_admin`, 2026-12-15).
@@ -1037,7 +1018,7 @@ Rules:
 - **Enums:**
   - `PostStatus` → `ContentStatus` (shared with CaseStudy).
   - Added `EmploymentType`, `WorkMode`, `UserTokenType`.
-- **New models:** `CaseStudy`, `CaseStudyMetric`, `CaseStudyImage`, `Industry`, `Service`, `Seo` (replaces `PostSeo`), `UserToken`, `AuditLog`.
+- **New models:** `CaseStudy`, `Industry`, `Service`, `Seo` (replaces `PostSeo`), `UserToken`, `AuditLog`.
 - **User:** added `updatedAt`, `lastLoginAt`, `passwordChangedAt`, `sessionVersion`, `failedLoginCount` and `lockedUntil`.
 - **Job:**
   - `type String` → `employmentType` + `workMode`.
@@ -1074,17 +1055,17 @@ On MySQL, a plain `String` becomes `VARCHAR(191)`. Every field that needs more h
 
 | Type | Fields |
 |---|---|
-| `LONGTEXT` | Post.contentHtml, PostRevision.contentHtml, CaseStudy.challengeHtml / solutionHtml / resultsHtml |
-| `TEXT` | Post.excerpt, PostRevision.excerpt, Author.bio, Category.description, CaseStudy.summary, CaseStudyMetric.description, Application.coverLetter, Application.notes, Media.caption, Seo.description / ogDescription / twitterDescription |
+| `LONGTEXT` | Post.contentHtml, PostRevision.contentHtml |
+| `TEXT` | Post.excerpt, PostRevision.excerpt, Author.bio, Category.description, CaseStudy.summary, Application.coverLetter, Application.notes, Media.caption, Seo.description / ogDescription / twitterDescription |
 | `VARCHAR(2048)` | Media.url, Seo.canonicalUrl, Redirect.toPath |
 | `VARCHAR(1024)` | Media.storageKey, Application.resumeKey |
 | `VARCHAR(512)` | Redirect.fromPath (unique), AuditLog.userAgent |
-| `VARCHAR(500)` | Post.legacyPath, Media.alt, Job.education, CaseStudyImage.caption |
-| `VARCHAR(255)` | Post / PostRevision / Job / CaseStudy title, Job.location, CaseStudy.clientName, CaseStudyMetric.label, Media.filename, Application.resumeFileName, Seo.title / ogTitle / twitterTitle / focusKeyword |
+| `VARCHAR(500)` | Post.legacyPath, Media.alt, Job.education |
+| `VARCHAR(255)` | Post / PostRevision / Job / CaseStudy title, Job.location, CaseStudy.clientName, Media.filename, Application.resumeFileName, Seo.title / ogTitle / twitterTitle / focusKeyword |
 | `VARCHAR(254)` | User.email (unique), Application.email |
 | `VARCHAR(200)` | Slugs of Post, Author, Category, Tag, Job and CaseStudy (unique); Category.name, Tag.name |
 | `VARCHAR(127)` | Media.mimeType, Application.resumeMimeType |
-| `VARCHAR(100)` / `(64)` / `(50)` / `(45)` / `(32)` | CaseStudyMetric.value / Seo.schemaType / AuditLog.entityType and Application.phone / AuditLog.ip / Seo.twitterCard |
+| `VARCHAR(64)` / `(50)` / `(45)` / `(32)` | Seo.schemaType / AuditLog.entityType and Application.phone / AuditLog.ip / Seo.twitterCard |
 | `CHAR(64)` / `CHAR(3)` | UserToken.tokenHash / Application.salaryCurrency |
 | `DECIMAL(4,1)` | Application.totalExperience, Job.experienceYears |
 | default `VARCHAR(191)` | All IDs (cuid ≈ 25 chars), names, Industry / Service fields, passwordHash (60), AuditLog.entityId |

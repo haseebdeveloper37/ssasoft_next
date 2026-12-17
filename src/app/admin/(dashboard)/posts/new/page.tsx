@@ -12,7 +12,7 @@ export default async function NewPostPage() {
   return (
     <>
       <h1 className="adm-h1">Add New Post</h1>
-      <PostForm initial={emptyPost} {...options} canDelete={false} publicPath={postPath("your-post")} />
+      <PostForm initial={emptyPost} {...options} publicPath={postPath("your-post")} />
     </>
   );
 }

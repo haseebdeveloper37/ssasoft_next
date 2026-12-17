@@ -25,14 +25,6 @@ const titled = (title: string, page: number) => (page > 1 ? `${title} — Page $
 export function blogMetadata(page: number): Metadata {
   return pageMetadata({ title: titled(BLOG_TITLE, page), description: BLOG_DESCRIPTION, path: blogPath(page) });
 }
-export async function BlogHome({ page }: { page: number }) {
-  const { posts, totalPages } = await getPostPage(page);
-  if (page > totalPages) notFound();
-  return (
-    <BlogArchive crumbs={[{ name: "Blog", path: BLOG_PATH }]} heading="Our Blog" intro={page === 1 ? BLOG_DESCRIPTION : null}
-      posts={posts} page={page} totalPages={totalPages} pageHref={blogPath} />
-  );
-}
 
 // ── Category ──
 export async function categoryMetadata(slug: string, page: number): Promise<Metadata> {
