@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export default function AboutCompanySection() {
   return (
@@ -19,7 +20,7 @@ export default function AboutCompanySection() {
             Empowering Businesses Through <span>Technology</span>
           </h1>
           <p className="about-company-description">
-            SSA SOFT is a leading provider of IT consultancy and software
+            <Link href="/">SSA SOFT</Link> is a leading provider of IT consultancy and software
             development services, specializing in custom solutions, SaaS
             products, enterprise systems, digital transformation, AI-powered
             technologies and resource augmentation.
