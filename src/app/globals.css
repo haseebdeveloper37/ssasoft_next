@@ -887,7 +887,7 @@
 .ai-cta-bg{z-index:-1;object-fit:cover;object-position:center}
 .ai-cta-inner{max-width:1000px}
 .ai-cta h2{margin:0;color:#fff;font:700 33px/1.2 var(--f-head)}
-.ai-cta p{margin:16px auto 0;color:#fff;font:400 16px/1.9 var(--ai-text)}
+.ai-cta p{margin:16px auto 0;max-width:1000px;color:#fff;font:400 16px/1.9 var(--ai-text)}
 .ai-cta p+p{margin-top:8px}
 .ai-cta-btn{display:inline-flex;align-items:center;gap:12px;margin-top:56px;padding:16px 20px;border-radius:10px;background:#fff;box-shadow:0 10px 24px rgba(80,20,10,.25);color:#000;font:600 18px var(--ai-text);transition:transform .2s,box-shadow .2s}
 .ai-cta-btn:hover,.ai-cta-btn:focus-visible{transform:translateY(-2px);box-shadow:0 14px 30px rgba(80,20,10,.32)}
