@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { newsletterSchema } from "@/lib/forms/newsletter";
 import { getRecaptchaToken, preloadRecaptcha } from "@/lib/forms/recaptcha";
-import RecaptchaNotice from "@/components/forms/RecaptchaNotice";
 
 type State = { status: "idle" | "sending" | "done" | "error"; message?: string };
 
@@ -37,7 +36,6 @@ export default function NewsletterSignup() {
 
   const invalid = state.status === "error";
   return (
-    <>
     <form className="bi-news-form" onSubmit={onSubmit} onFocus={preloadRecaptcha} noValidate>
       <label htmlFor="bi-news-email" className="sr-only">Your business email</label>
       <input id="bi-news-email" name="email" type="email" autoComplete="email" placeholder="Your business email" maxLength={254}
@@ -49,7 +47,5 @@ export default function NewsletterSignup() {
         {state.message}
       </p>
     </form>
-    <RecaptchaNotice className="bi-news-recaptcha" />
-    </>
   );
 }
