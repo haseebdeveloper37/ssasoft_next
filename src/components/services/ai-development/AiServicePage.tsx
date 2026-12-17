@@ -1,4 +1,5 @@
 import type { AiPageContent } from "@/lib/ai-pages/types";
+import { inter } from "@/lib/fonts";
 import JsonLd from "@/components/seo/JsonLd";
 import { services } from "@/lib/nav";
 import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/seo";
@@ -30,7 +31,7 @@ export default function AiServicePage({ content }: { content: AiPageContent }) {
   // Service name without the "[gradient]" markup and line breaks used in the hero title.
   const name = content.hero.title.replace(/[[\]]/g, "").replace(/\s*\n\s*/g, " ").trim();
   return (
-    <main className="ai-page">
+    <main className={`ai-page ${inter.variable}`}>
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <JsonLd data={serviceJsonLd({ name, description: content.meta.description, path: content.path })} />
       <AiHero content={content.hero} />

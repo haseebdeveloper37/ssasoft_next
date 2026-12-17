@@ -1,6 +1,9 @@
 import Link from "next/link";
 import CompanyFilm from "./CompanyFilm";
 
+// The stats strip (2007 / 120+ / 100+ / USA) is hidden for now. Set to true to show it again.
+const SHOW_STATS = false;
+
 const stats = [
   {
     value: "2007",
@@ -75,6 +78,7 @@ export default function AboutV2() {
             </div>
           </div>
 
+          {SHOW_STATS && (
           <ul className="hv2-stats">
             {stats.map((s, i) => (
               <li key={s.label} className={"hv2-stat" + (i === 0 ? " is-featured" : "")}>
@@ -86,6 +90,7 @@ export default function AboutV2() {
               </li>
             ))}
           </ul>
+          )}
         </div>
       </div>
 
