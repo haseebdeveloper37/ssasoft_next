@@ -62,7 +62,7 @@ export default function HeroV2() {
         </div>
 
         <div className="hv2-consult">
-          <h2>Get a free consultation</h2>
+          <p className="hv2-consult-title">Get a free consultation</p>
           <p className="hv2-consult-sub">Your next chapter starts with a conversation.</p>
           <form className="hv2-form" onSubmit={handleSubmit} onFocus={onFocus} aria-busy={sending} noValidate>
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="form-hp" />

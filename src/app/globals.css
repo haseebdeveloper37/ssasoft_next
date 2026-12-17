@@ -378,7 +378,7 @@
 .hv2-btn-ghost{border:1px solid rgba(255,255,255,.45);padding:14px 17px}
 .hv2-btn:hover{transform:translateY(-2px)}.hv2-btn-ghost:hover{background:rgba(255,255,255,.08)}
 .hv2-consult{padding:28px 20px 20px;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:rgba(255,255,255,.08);box-shadow:0 24px 60px rgba(10,14,70,.25);backdrop-filter:blur(6px)}
-.hv2-consult h2{margin:0;color:#fff;font:600 clamp(20px,1.6vw,24px)/1.25 var(--hv2-font);letter-spacing:-.01em}
+.hv2-consult-title{margin:0;color:#fff;font:600 clamp(20px,1.6vw,24px)/1.25 var(--hv2-font);letter-spacing:-.01em}
 .hv2-consult-sub{margin:8px 0 22px;color:rgba(255,255,255,.8);font:400 13px/1.4 var(--hv2-font)}
 .hv2-form{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px}
 .hv2-form label{display:flex;flex-direction:column;gap:10px;color:#fff;font:400 12.5px/1.2 var(--hv2-font)}
@@ -400,7 +400,7 @@
 .hv2-trusted{padding:56px 0 48px;background:#f5f6fc;font-family:var(--hv2-font)}
 .hv2-trusted-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;margin-bottom:28px}
 .hv2-trusted-line{height:1px;background:#dfe2ee}
-.hv2-trusted-head h2{margin:0;color:#4a5072;font:500 12.5px/1.2 var(--hv2-font);letter-spacing:.12em;text-transform:uppercase}
+.hv2-trusted-title{margin:0;color:#4a5072;font:500 12.5px/1.2 var(--hv2-font);letter-spacing:.12em;text-transform:uppercase}
 .hv2-carousel{--hv2-gap:20px}
 .hv2-carousel-viewport{overflow:hidden}
 .hv2-carousel-track{display:flex;gap:var(--hv2-gap);transition:transform .6s ease;will-change:transform}
@@ -411,7 +411,7 @@
 .hv2-carousel-dot.is-active,.hv2-carousel-dot:hover{opacity:1}
 .hv2-carousel-dot:focus-visible{outline:2px solid #1a4fbf;outline-offset:2px}
 @media(max-width:1024px){.hv2-logo-card{height:96px}}
-@media(max-width:767px){.hv2-trusted{padding:44px 0 40px}.hv2-trusted-head{gap:14px;margin-bottom:22px}.hv2-trusted-head h2{font-size:11px;letter-spacing:.1em}.hv2-carousel{--hv2-gap:12px}.hv2-logo-card{height:80px;padding:12px}.hv2-logo-card img{max-height:36px}}
+@media(max-width:767px){.hv2-trusted{padding:44px 0 40px}.hv2-trusted-head{gap:14px;margin-bottom:22px}.hv2-trusted-title{font-size:11px;letter-spacing:.1em}.hv2-carousel{--hv2-gap:12px}.hv2-logo-card{height:80px;padding:12px}.hv2-logo-card img{max-height:36px}}
 @media(prefers-reduced-motion:reduce){.hv2-carousel-track{transition:none}}
 /* Home v2: About / stats / company film */
 .hv2-about{font-family:var(--hv2-font);color:#14142b}
