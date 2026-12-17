@@ -101,7 +101,7 @@ export default function TrustedBy() {
       <div className="hv2-container">
         <div className="hv2-trusted-head">
           <span className="hv2-trusted-line" aria-hidden="true" />
-          <h2 id="hv2-trusted-heading">Trusted by growing businesses</h2>
+          <p id="hv2-trusted-heading" className="hv2-trusted-title">Trusted by growing businesses</p>
           <span className="hv2-trusted-line" aria-hidden="true" />
         </div>
 
