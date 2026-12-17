@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useContactForm } from "@/lib/forms/useContactForm";
-import RecaptchaNotice from "@/components/forms/RecaptchaNotice";
 
 export default function ContactSection() {
   const { status, notice: formNotice, handleSubmit, onFocus, sending } = useContactForm("home-v1-contact");
@@ -106,7 +105,6 @@ export default function ContactSection() {
               <p className={`contact-form-notice form-notice--${status}`} role="status" aria-live="polite">
                 {formNotice}
               </p>
-              <RecaptchaNotice />
             </form>
           </div>
 

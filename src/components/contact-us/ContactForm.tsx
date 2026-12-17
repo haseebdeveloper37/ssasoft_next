@@ -4,7 +4,6 @@ import { useContactForm } from "@/lib/forms/useContactForm";
 import FieldError from "@/lib/forms/FieldError";
 import { MESSAGE_MAX, NAME_MAX, PHONE_MAX } from "@/lib/forms/contact";
 import SendArrow from "./SendArrow";
-import RecaptchaNotice from "@/components/forms/RecaptchaNotice";
 
 const services = [
   "Web Development",
@@ -67,7 +66,6 @@ export default function ContactForm() {
       <p className={`cu-form-notice cu-full form-notice--${status}`} role="status" aria-live="polite">
         {notice}
       </p>
-      <RecaptchaNotice className="cu-full" />
     </form>
   );
 }

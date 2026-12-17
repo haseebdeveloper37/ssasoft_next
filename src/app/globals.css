@@ -932,9 +932,3 @@
 .cu-field [aria-invalid="true"]{border-color:#c62828;background:#fff6f6}
 .hv2-form .form-field-error{color:#ffb4b4}
 .hv2-form [aria-invalid="true"]{border-color:#ff8a8a}
-
-/* reCAPTCHA v3: the floating badge is hidden (it covered the back-to-top button); every protected form
-   shows the notice Google requires instead (components/forms/RecaptchaNotice.tsx). */
-.grecaptcha-badge{visibility:hidden}
-.recaptcha-notice{margin:6px 0 0;font-size:12px;line-height:1.5;opacity:.75}
-.recaptcha-notice a{color:inherit;text-decoration:underline;text-underline-offset:2px}

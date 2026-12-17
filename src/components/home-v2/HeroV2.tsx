@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useContactForm } from "@/lib/forms/useContactForm";
 import FieldError from "@/lib/forms/FieldError";
 import { MESSAGE_MAX, NAME_MAX, PHONE_MAX } from "@/lib/forms/contact";
-import RecaptchaNotice from "@/components/forms/RecaptchaNotice";
 
 
 const services = [
@@ -107,7 +106,6 @@ export default function HeroV2() {
             <p className={`hv2-form-full hv2-form-notice form-notice--${status}`} role="status" aria-live="polite">
               {notice}
             </p>
-            <RecaptchaNotice className="hv2-form-full" />
           </form>
         </div>
       </div>

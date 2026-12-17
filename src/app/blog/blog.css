@@ -197,7 +197,6 @@
 .bi-news-status { position: absolute; top: calc(100% + 8px); left: 22px; margin: 0; font-size: 14px; color: #b8f5cf; }
 .bi-news-status:empty { display: none; }
 .bi-news-status.is-error { color: #ffc9bd; }
-.bi-news-recaptcha { margin: 38px 0 0 22px; color: #c7cff5; }
 .bi-news-cta { margin: 36px 0 0; color: #dfe4ff; font-size: 15px; }
 .bi-news-cta a { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; color: #fff; font-weight: 600; border-bottom: 1px solid rgba(255, 255, 255, .6); padding-bottom: 2px; }
 .bi-news-cta a:hover { border-color: #fff; }
