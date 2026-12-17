@@ -8,10 +8,14 @@ export const BLOG_ROLES: Role[] = ["ADMIN", "EDITOR", "AUTHOR"];
 /** Roles that may edit any post, manage categories and choose a post's author. */
 export const BLOG_MANAGER_ROLES: Role[] = ["ADMIN", "EDITOR"];
 export const MEDIA_ROLES: Role[] = ["ADMIN", "EDITOR", "AUTHOR", "HR"];
+/** Case studies (create, edit, publish, trash, delete). */
+export const CASE_STUDY_ROLES: Role[] = ["ADMIN", "EDITOR"];
 /** Jobs and applications (incl. resume downloads). */
 export const HR_ROLES: Role[] = ["ADMIN", "HR"];
 /** Only these may permanently delete an application (personal-data removal requests). */
 export const APPLICATION_DELETE_ROLES: Role[] = ["ADMIN"];
+/** Form submissions (enquiries, newsletter sign-ups): view, follow up, delete. They hold visitors' contact details. */
+export const SUBMISSION_ROLES: Role[] = ["ADMIN"];
 /** User management. */
 export const USER_ADMIN_ROLES: Role[] = ["ADMIN"];
 

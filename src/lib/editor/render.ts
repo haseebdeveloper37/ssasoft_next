@@ -1,5 +1,6 @@
 import "server-only";
 import { generateHTML } from "@tiptap/html";
+import { Extension } from "@tiptap/core";
 import { editorExtensions } from "@/lib/editor/extensions";
 
 // The browser sends TipTap JSON. Never trust it (or browser-made HTML): rebuild a clean document
@@ -11,8 +12,21 @@ type Node = { type: string; attrs?: Record<string, unknown>; content?: Node[]; m
 const NODE_TYPES = new Set([
   "doc", "paragraph", "text", "heading", "bulletList", "orderedList", "listItem",
   "blockquote", "codeBlock", "horizontalRule", "hardBreak", "image",
+  "table", "tableRow", "tableHeader", "tableCell",
+  "ctaBanner", "faqList", "faqItem", "faqQuestion", "faqAnswer",
 ]);
-const MARK_TYPES = new Set(["bold", "italic", "underline", "strike", "code", "link"]);
+const MARK_TYPES = new Set(["bold", "italic", "underline", "strike", "code", "link", "textStyle", "highlight"]);
+
+/** #rgb, #rrggbb, #rrggbbaa, rgb() or rgba() only, so a colour can't smuggle in other CSS. */
+const SAFE_COLOR = /^(#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(?:,\s*(?:0|1|0?\.\d+)\s*)?\))$/i;
+const color = (v: unknown) => {
+  const c = typeof v === "string" ? v.trim() : "";
+  return SAFE_COLOR.test(c) ? c : null;
+};
+const span = (v: unknown) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 1 && n <= 20 ? n : 1;
+};
 
 const SAFE_HREF = /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i;
 const SAFE_IMG_SRC = /^(\/uploads\/[a-z0-9/._-]+|https:\/\/[^\s"'<>]+)$/i;
@@ -28,6 +42,11 @@ function cleanMarks(marks: unknown): Mark[] | undefined {
       const href = str(m.attrs?.href, 2048)?.trim();
       if (!href || !SAFE_HREF.test(href)) continue;
       out.push({ type: "link", attrs: { href } });
+    } else if (m.type === "textStyle") {
+      const c = color(m.attrs?.color);
+      if (c) out.push({ type: "textStyle", attrs: { color: c } });
+    } else if (m.type === "highlight") {
+      out.push({ type: "highlight", attrs: { color: color(m.attrs?.color) } });
     } else out.push({ type: m.type });
   }
   return out.length ? out : undefined;
@@ -57,6 +76,17 @@ function cleanNode(node: unknown): Node | null {
     const src = str(n.attrs?.src, 2048)?.trim();
     if (!src || !SAFE_IMG_SRC.test(src)) return null;
     out.attrs = { src, alt: str(n.attrs?.alt, 500) ?? "", title: str(n.attrs?.title, 255) };
+    return out;
+  } else if (n.type === "tableCell" || n.type === "tableHeader") {
+    out.attrs = { colspan: span(n.attrs?.colspan), rowspan: span(n.attrs?.rowspan), colwidth: null };
+  } else if (n.type === "ctaBanner") {
+    const href = str(n.attrs?.buttonUrl, 2048)?.trim() ?? "";
+    out.attrs = {
+      title: str(n.attrs?.title, 200)?.trim() ?? "",
+      text: str(n.attrs?.text, 600)?.trim() ?? "",
+      buttonLabel: str(n.attrs?.buttonLabel, 80)?.trim() || "Learn more",
+      buttonUrl: SAFE_HREF.test(href) ? href : "/contact-us/",
+    };
     return out;
   }
 
@@ -90,7 +120,26 @@ function asParagraphs(node: Node): Node[] {
     }));
 }
 
-const renderDoc = (content: Node[]) => generateHTML({ type: "doc", content }, editorExtensions);
+// ProseMirror writes `style` through element.style.cssText, which the server-side DOM (zeed-dom) doesn't
+// implement, so colours would silently vanish. On the server, text colour goes out as data-color and
+// both colour kinds are turned into real styles afterwards (values already passed SAFE_COLOR).
+const ServerColor = Extension.create({
+  name: "color",
+  addGlobalAttributes: () => [{
+    types: ["textStyle"],
+    attributes: { color: { default: null, renderHTML: (a: { color?: string | null }) => (a.color ? { "data-color": a.color } : {}) } },
+  }],
+});
+const serverExtensions = editorExtensions.map((e) => (e.name === "color" ? ServerColor : e));
+
+function applyColors(html: string) {
+  const ok = (c: string) => SAFE_COLOR.test(c);
+  return html
+    .replace(/<span data-color="([^"]*)">/g, (_, c: string) => (ok(c) ? `<span style="color: ${c}">` : "<span>"))
+    .replace(/<mark data-color="([^"]*)">/g, (_, c: string) => (ok(c) ? `<mark style="background-color: ${c}">` : "<mark>"));
+}
+
+const renderDoc = (content: Node[]) => applyColors(generateHTML({ type: "doc", content }, serverExtensions));
 
 /**
  * Sanitises editor JSON and renders it to HTML. Throws only if the input isn't a TipTap document at all.
@@ -118,6 +167,8 @@ export function renderEditorContent(input: unknown): RenderedContent {
     if (!doc.content.length) doc.content = [{ type: "paragraph" }];
     html = renderDoc(doc.content);
   }
+  // Wide tables scroll sideways on phones instead of breaking the layout.
+  html = html.replace(/<table\b/g, '<div class="pc-table"><table').replace(/<\/table>/g, "</table></div>");
   const text = html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
   return { json: doc, html, text };
 }

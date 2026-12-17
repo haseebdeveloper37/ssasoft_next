@@ -2,6 +2,14 @@ import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
+import TextStyle from "@tiptap/extension-text-style";
+import Color from "@tiptap/extension-color";
+import Highlight from "@tiptap/extension-highlight";
+import Table from "@tiptap/extension-table";
+import TableRow from "@tiptap/extension-table-row";
+import TableHeader from "@tiptap/extension-table-header";
+import TableCell from "@tiptap/extension-table-cell";
+import { blockExtensions } from "./blocks";
 
 // One extension list for both the browser editor and the server-side HTML renderer,
 // so what authors see while editing is exactly what the site publishes.
@@ -17,4 +25,12 @@ export const editorExtensions = [
     HTMLAttributes: { target: null, rel: null },
   }),
   Image.configure({ inline: false, allowBase64: false }),
+  TextStyle,
+  Color, // text colour (any colour)
+  Highlight.configure({ multicolor: true }), // background highlight
+  Table.configure({ resizable: false }), // columns size themselves; the site styles every table the same way
+  TableRow,
+  TableHeader,
+  TableCell,
+  ...blockExtensions,
 ];

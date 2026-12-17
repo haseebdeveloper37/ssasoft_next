@@ -78,6 +78,17 @@ export async function getPostPage(page: number, filter: PostFilter = {}) {
   return { posts: posts.map(toCard), total, totalPages: Math.max(1, Math.ceil(total / POSTS_PER_PAGE)) };
 }
 
+/** Every public post, newest first (the blog home shows them all and filters by category in the browser). */
+export async function getAllPublicPosts() {
+  await publishDuePosts();
+  const posts = await db.post.findMany({
+    where: publicWhere(),
+    select: cardSelect,
+    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+  });
+  return posts.map(toCard);
+}
+
 /** Categories that have at least one public post, for the filter bar. */
 export const getActiveCategories = cache(async () => {
   const categories = await db.category.findMany({
@@ -95,7 +106,8 @@ export const getPublicPost = cache(async (slug: string) => {
     where: publicWhere({ slug }),
     include: {
       featuredImage: { select: { url: true, alt: true, width: true, height: true } },
-      author: { select: { id: true, name: true, slug: true, bio: true, avatar: { select: { url: true, alt: true } } } },
+      author: { select: { id: true, name: true, slug: true, bio: true, jobTitle: true, avatar: { select: { url: true, alt: true } } } },
+      reviewer: { select: { id: true, name: true, slug: true, jobTitle: true, avatar: { select: { url: true, alt: true } } } },
       categories: { select: { id: true, name: true, slug: true }, orderBy: { name: "asc" } },
       tags: { select: { name: true, slug: true }, orderBy: { name: "asc" } },
       seo: { include: { ogImage: { select: { url: true, width: true, height: true, alt: true } } } },

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { services } from "@/lib/nav";
 // Routes that use the full-width (edge-to-edge) header bar.
-const FULL_WIDTH_ROUTES = ["/", "/about-us", "/contact-us", "/careers", "/blog"];
+const FULL_WIDTH_ROUTES = ["/", "/about-us", "/contact-us", "/careers", "/blog", "/case-studies"];
 export default function Header() {
   const pathname = usePathname() ?? "";
   const fullWidth = FULL_WIDTH_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"));
@@ -37,8 +37,8 @@ export default function Header() {
               <ChevronDown size={14} fill="currentColor" />
             </button>
           </div>
-          {/* Placeholder until the case studies pages exist. */}
-          <a className="hdr-link" href="#" onMouseEnter={() => setOpen(false)}>Case Studies</a>
+          <Link className={cls("hdr-link", [inSection("/case-studies/"), "on"])} href="/case-studies/" onMouseEnter={() => setOpen(false)}
+            aria-current={isPage("/case-studies/") ? "page" : undefined}>Case Studies</Link>
           <Link className={cls("hdr-link", [inSection("/about-us/"), "on"])} href="/about-us/" onMouseEnter={() => setOpen(false)}
             aria-current={isPage("/about-us/") ? "page" : undefined}>About Us</Link>
           <Link className={cls("hdr-link", [inSection("/careers/"), "on"])} href="/careers/" onMouseEnter={() => setOpen(false)}
@@ -84,7 +84,7 @@ export default function Header() {
             <summary className={cls("", [i === currentCat, "is-current"])}>{c.label}</summary>
             {c.items.map((it) => <Link key={it.href} href={it.href} className={cls("", [isPage(it.href), "is-current"])}
               aria-current={isPage(it.href) ? "page" : undefined} onClick={() => setMobile(false)}>{it.label}</Link>)}</details>))}
-          <a href="#" onClick={() => setMobile(false)}>Case Studies</a>
+          <Link href="/case-studies/" className={cls("", [inSection("/case-studies/"), "is-current"])} onClick={() => setMobile(false)}>Case Studies</Link>
           <Link href="/about-us/" className={cls("", [inSection("/about-us/"), "is-current"])} onClick={() => setMobile(false)}>About Us</Link>
           <Link href="/careers/" className={cls("", [inSection("/careers/"), "is-current"])} onClick={() => setMobile(false)}>Careers</Link>
           <Link href="/blog/" className={cls("", [inSection("/blog/"), "is-current"])} onClick={() => setMobile(false)}>Blog</Link>

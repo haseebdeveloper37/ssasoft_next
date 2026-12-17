@@ -7,11 +7,12 @@ import type { PostFormValues } from "./PostForm";
 /** Everything the post form needs besides the post itself. */
 export async function loadFormOptions(user: SessionUser) {
   const manager = isBlogManager(user.role);
-  const [categories, authors] = await Promise.all([
+  const [categories, authors, reviewers] = await Promise.all([
     db.category.findMany({ select: { id: true, name: true, parentId: true }, orderBy: { name: "asc" } }),
     manager ? db.author.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }) : null,
+    db.user.findMany({ where: { active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
-  return { categories, authors, canManageCategories: manager };
+  return { categories, authors, reviewers, canManageCategories: manager };
 }
 
 export const emptyPost: PostFormValues = {
@@ -26,6 +27,7 @@ export const emptyPost: PostFormValues = {
   categoryIds: [],
   tags: [],
   authorId: null,
+  reviewerUserId: null,
   seo: { title: "", description: "", focusKeyword: "", canonicalUrl: "", noindex: false },
 };
 
@@ -34,6 +36,7 @@ export async function loadPost(id: string) {
     where: { id },
     include: {
       author: { select: { id: true, userId: true } },
+      reviewer: { select: { userId: true } },
       featuredImage: { select: { id: true, url: true, alt: true } },
       categories: { select: { id: true } },
       tags: { select: { name: true } },
@@ -54,6 +57,7 @@ export async function loadPost(id: string) {
     categoryIds: post.categories.map((c) => c.id),
     tags: post.tags.map((t) => t.name),
     authorId: post.author.id,
+    reviewerUserId: post.reviewer?.userId ?? null,
     seo: {
       title: post.seo?.title ?? "",
       description: post.seo?.description ?? "",
@@ -62,5 +66,5 @@ export async function loadPost(id: string) {
       noindex: post.seo?.noindex ?? false,
     },
   };
-  return { values, authorUserId: post.author.userId, everPublished: Boolean(post.publishedAt) };
+  return { values, authorUserId: post.author.userId, everPublished: Boolean(post.publishedAt), trashed: Boolean(post.trashedAt) };
 }

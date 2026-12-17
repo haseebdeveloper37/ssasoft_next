@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { JSONContent } from "@tiptap/react";
 import RichTextEditor from "@/components/admin/RichTextEditor";
 import { uploadImage } from "@/components/admin/uploadImage";
-import { deletePost, quickCreateCategory, savePost, type PostInput } from "./actions";
+import { quickCreateCategory, savePost, trashPost, type PostInput } from "./actions";
 import { slugify } from "@/lib/slug";
 import { postPath } from "@/lib/blog";
 import { IMAGE_LIMIT_LABEL } from "@/lib/upload-limits";
@@ -26,6 +26,7 @@ export type PostFormValues = {
   categoryIds: string[];
   tags: string[];
   authorId: string | null;
+  reviewerUserId: string | null;
   seo: { title: string; description: string; focusKeyword: string; canonicalUrl: string; noindex: boolean };
 };
 
@@ -33,8 +34,8 @@ type Props = {
   initial: PostFormValues;
   categories: Category[];
   authors: { id: string; name: string }[] | null; // null = current user can't choose the author
+  reviewers: { id: string; name: string }[]; // active dashboard users
   canManageCategories: boolean;
-  canDelete: boolean;
   publicPath: string;
 };
 
@@ -45,7 +46,7 @@ const toLocalInput = (iso: string | null) => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 };
 
-export default function PostForm({ initial, categories: initialCategories, authors, canManageCategories, canDelete, publicPath }: Props) {
+export default function PostForm({ initial, categories: initialCategories, authors, reviewers, canManageCategories, publicPath }: Props) {
   const router = useRouter();
   const [v, setV] = useState(initial);
   const [slugTouched, setSlugTouched] = useState(Boolean(initial.id));
@@ -93,6 +94,7 @@ export default function PostForm({ initial, categories: initialCategories, autho
       categoryIds: v.categoryIds,
       tags: v.tags,
       authorId: v.authorId,
+      reviewerUserId: v.reviewerUserId,
       seo: v.seo,
     };
     startTransition(async () => {
@@ -146,10 +148,11 @@ export default function PostForm({ initial, categories: initialCategories, autho
       setNewCat({ open: false, name: "", parentId: "" });
     });
 
-  const onDelete = () => {
-    if (!v.id || !window.confirm("Delete this post permanently? Its revisions and SEO settings are deleted too.")) return;
+  // Moves the post to the Trash (it leaves the site); it can be restored or permanently deleted from there.
+  const onTrash = () => {
+    if (!v.id) return;
     startTransition(async () => {
-      const res = await deletePost(v.id!);
+      const res = await trashPost(v.id!);
       if (!res.ok) return setMessage({ kind: "error", text: res.error });
       router.replace("/admin/posts/");
     });
@@ -232,7 +235,13 @@ export default function PostForm({ initial, categories: initialCategories, autho
               {errors.scheduledAt && <span className="adm-field-error">{errors.scheduledAt}</span>}
             </label>
           )}
-          {initial.publishedAt && <p className="adm-muted">First published {new Date(initial.publishedAt).toLocaleString()}</p>}
+          {/* Fixed locale so server and browser agree; the time zone can still differ (server vs. viewer),
+              so the browser's local time is allowed to replace the server's after hydration. */}
+          {initial.publishedAt && (
+            <p className="adm-muted" suppressHydrationWarning>
+              First published {new Date(initial.publishedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
+            </p>
+          )}
           {authors && (
             <label>Author
               <select value={v.authorId ?? ""} onChange={(e) => set("authorId", e.target.value || null)}>
@@ -241,6 +250,13 @@ export default function PostForm({ initial, categories: initialCategories, autho
               </select>
             </label>
           )}
+          <label>Reviewed by
+            <select value={v.reviewerUserId ?? ""} onChange={(e) => set("reviewerUserId", e.target.value || null)}>
+              <option value="">— No reviewer —</option>
+              {reviewers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+            </select>
+            {errors.reviewerUserId && <span className="adm-field-error">{errors.reviewerUserId}</span>}
+          </label>
           <div className="adm-publish-actions">
             <button type="button" className="adm-btn" disabled={pending} onClick={() => submit("DRAFT")}>
               {isLive ? "Switch to draft" : "Save draft"}
@@ -254,8 +270,8 @@ export default function PostForm({ initial, categories: initialCategories, autho
           {v.id && v.status === "PUBLISHED" && initial.status === "PUBLISHED" && (
             <p><a href={postPath(v.slug)} target="_blank" rel="noopener">View post ↗</a></p>
           )}
-          {canDelete && v.id && (
-            <button type="button" className="adm-link-danger" disabled={pending} onClick={onDelete}>Delete permanently</button>
+          {v.id && (
+            <button type="button" className="adm-link-danger" disabled={pending} onClick={onTrash}>Move to Trash</button>
           )}
         </section>
 

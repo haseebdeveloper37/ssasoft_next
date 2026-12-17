@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { contactSchema, HAS_DIGIT, HAS_LETTER, type ContactField, type ContactInput, type ContactResponse } from "./contact";
+import { getRecaptchaToken, preloadRecaptcha } from "./recaptcha";
 
 export type FormStatus = "idle" | "sending" | "success" | "error";
 type Errors = Partial<Record<ContactField, string>>;
@@ -90,10 +91,11 @@ export function useContactForm(source: ContactInput["source"]) {
     setStatus("sending");
     setNotice("Sending your message…");
     try {
+      const recaptchaToken = await getRecaptchaToken("contact");
       const res = await fetch("/api/contact/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, source }),
+        body: JSON.stringify({ ...data, source, recaptchaToken }),
       });
       const body = (await res.json().catch(() => null)) as ContactResponse | null;
       if (res.ok && body?.ok) {
@@ -113,5 +115,5 @@ export function useContactForm(source: ContactInput["source"]) {
     }
   }
 
-  return { status, notice, handleSubmit, sending: status === "sending", errors, errorId, field };
+  return { status, notice, handleSubmit, onFocus: preloadRecaptcha, sending: status === "sending", errors, errorId, field };
 }

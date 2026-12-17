@@ -41,5 +41,5 @@ export async function loadJob(id: string) {
     postedAt: job.postedAt?.toISOString() ?? null,
     seo: { title: job.seo?.title ?? "", description: job.seo?.description ?? "", noindex: job.seo?.noindex ?? false },
   };
-  return { values, applicationCount: job._count.applications };
+  return { values, applicationCount: job._count.applications, trashed: Boolean(job.trashedAt) };
 }

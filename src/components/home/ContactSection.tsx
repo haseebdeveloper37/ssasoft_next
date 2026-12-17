@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useContactForm } from "@/lib/forms/useContactForm";
+import RecaptchaNotice from "@/components/forms/RecaptchaNotice";
 
 export default function ContactSection() {
-  const { status, notice: formNotice, handleSubmit, sending } = useContactForm("home-v1-contact");
+  const { status, notice: formNotice, handleSubmit, onFocus, sending } = useContactForm("home-v1-contact");
 
   return (
     <section className="contact-section" id="contact" aria-labelledby="contact-heading">
@@ -48,7 +49,7 @@ export default function ContactSection() {
           />
           <div className="contact-form-card">
             <h3>Let&apos;s Talk About The Optimal Innovative Approach!</h3>
-            <form className="contact-form" onSubmit={handleSubmit} aria-busy={sending}>
+            <form className="contact-form" onSubmit={handleSubmit} onFocus={onFocus} aria-busy={sending}>
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="form-hp" />
               <input
                 type="text"
@@ -105,6 +106,7 @@ export default function ContactSection() {
               <p className={`contact-form-notice form-notice--${status}`} role="status" aria-live="polite">
                 {formNotice}
               </p>
+              <RecaptchaNotice />
             </form>
           </div>
 

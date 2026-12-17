@@ -8,6 +8,7 @@ import { BLOG_MANAGER_ROLES, BLOG_ROLES, ForbiddenError, isBlogManager, requireU
 import { renderEditorContent } from "@/lib/editor/render";
 import { slugify } from "@/lib/slug";
 import { postPath, RESERVED_POST_SLUGS } from "@/lib/blog";
+import { authorForUser } from "@/lib/authors";
 
 export type ActionResult<T = undefined> =
   | { ok: true; data: T }
@@ -29,6 +30,8 @@ const postSchema = z.object({
   categoryIds: z.array(z.string().cuid()).max(50).default([]),
   tags: z.array(z.string().trim().min(1).max(100)).max(50).default([]),
   authorId: z.string().cuid().optional().nullable(),
+  /** Dashboard user shown as "Reviewed by"; null = none. */
+  reviewerUserId: z.string().cuid().optional().nullable(),
   seo: z
     .object({
       title: optionalText(255),
@@ -46,14 +49,6 @@ function fail(err: unknown): { ok: false; error: string } {
   if (err instanceof ForbiddenError) return { ok: false, error: err.message };
   console.error("[admin/posts]", err);
   return { ok: false, error: "Something went wrong while saving. Please try again." };
-}
-
-/** The Author profile (byline) for a dashboard user; created on first use. */
-async function authorForUser(tx: Prisma.TransactionClient, user: SessionUser) {
-  const existing = await tx.author.findUnique({ where: { userId: user.id } });
-  if (existing) return existing;
-  const name = user.name || user.email || "Author";
-  return tx.author.create({ data: { userId: user.id, name, slug: await uniqueSlug(tx, "author", slugify(name) || "author") } });
 }
 
 async function uniqueSlug(tx: Prisma.TransactionClient, model: "post" | "author" | "category" | "tag", base: string, exceptId?: string) {
@@ -110,6 +105,7 @@ export async function savePost(input: PostInput): Promise<ActionResult<{ id: str
       if (data.id && !existing) throw new ForbiddenError("This post no longer exists.");
       // Authors may only edit their own posts.
       if (existing && !manager && existing.author.userId !== user.id) throw new ForbiddenError();
+      if (existing?.trashedAt) throw new ForbiddenError("This post is in the Trash. Restore it before editing.");
 
       // Byline: managers may pick any author; authors always publish under their own profile.
       let authorId: string;
@@ -119,6 +115,14 @@ export async function savePost(input: PostInput): Promise<ActionResult<{ id: str
         authorId = chosen.id;
       } else if (existing && manager) authorId = existing.authorId;
       else authorId = (await authorForUser(tx, user)).id;
+
+      // Reviewed by: any active dashboard user; stored as their public profile.
+      let reviewerId: string | null = null;
+      if (data.reviewerUserId) {
+        const reviewer = await tx.user.findFirst({ where: { id: data.reviewerUserId, active: true }, select: { id: true, name: true, email: true } });
+        if (!reviewer) throw new ForbiddenError("The selected reviewer is no longer an active user.");
+        reviewerId = (await authorForUser(tx, reviewer)).id;
+      }
 
       const slug = await uniqueSlug(tx, "post", slugify(data.slug || data.title) || "post", existing?.id);
 
@@ -159,6 +163,7 @@ export async function savePost(input: PostInput): Promise<ActionResult<{ id: str
         scheduledAt,
         featuredImageId: data.featuredImageId ?? null,
         authorId,
+        reviewerId,
         categories: { set: categories.map((c) => ({ id: c.id })) },
         tags: { set: tagIds.map((id) => ({ id })) },
       };
@@ -234,16 +239,83 @@ export async function savePost(input: PostInput): Promise<ActionResult<{ id: str
   }
 }
 
+function revalidatePost(slug: string) {
+  revalidatePath("/admin/posts/");
+  revalidatePath(postPath(slug));
+  revalidatePath("/blog/", "layout");
+  revalidatePath("/sitemap.xml");
+}
+
+/** Loads a post the current user may trash, restore or delete (managers: any post; authors: their own). */
+async function ownPost(user: SessionUser, id: string) {
+  const post = await db.post.findUnique({ where: { id }, include: { author: { select: { userId: true } } } });
+  if (post && !isBlogManager(user.role) && post.author.userId !== user.id) throw new ForbiddenError();
+  return post;
+}
+
+/**
+ * Moves a post to the Trash. It becomes a draft (so it leaves the public site, sitemap and feeds)
+ * and remembers its status so Restore can put it back.
+ */
+export async function trashPost(id: string): Promise<ActionResult> {
+  try {
+    const user = await requireUser(BLOG_ROLES);
+    const post = await ownPost(user, id);
+    if (!post) return { ok: false, error: "This post no longer exists." };
+    if (post.trashedAt) return { ok: true, data: undefined };
+    await db.$transaction([
+      db.post.update({ where: { id }, data: { trashedAt: new Date(), statusBeforeTrash: post.status, status: "DRAFT" } }),
+      db.auditLog.create({
+        data: { actorId: user.id, action: "post.trash", entityType: "Post", entityId: id, changes: { status: { from: post.status, to: "DRAFT" } } },
+      }),
+    ]);
+    revalidatePost(post.slug);
+    return { ok: true, data: undefined };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/** Takes a post out of the Trash with the status it had before (a schedule whose time has passed comes back as a draft). */
+export async function restorePost(id: string): Promise<ActionResult<{ status: ContentStatus }>> {
+  try {
+    const user = await requireUser(BLOG_ROLES);
+    const post = await ownPost(user, id);
+    if (!post) return { ok: false, error: "This post no longer exists." };
+    if (!post.trashedAt) return { ok: true, data: { status: post.status } };
+    let status: ContentStatus = post.statusBeforeTrash ?? "DRAFT";
+    if (status === "SCHEDULED" && (!post.scheduledAt || post.scheduledAt <= new Date())) status = "DRAFT";
+    await db.$transaction([
+      db.post.update({
+        where: { id },
+        data: {
+          trashedAt: null,
+          statusBeforeTrash: null,
+          status,
+          ...(status === "PUBLISHED" && !post.publishedAt ? { publishedAt: new Date() } : {}),
+        },
+      }),
+      db.auditLog.create({
+        data: { actorId: user.id, action: "post.restore", entityType: "Post", entityId: id, changes: { status: { from: post.status, to: status } } },
+      }),
+    ]);
+    revalidatePost(post.slug);
+    return { ok: true, data: { status } };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/** Permanently deletes a post that is already in the Trash. */
 export async function deletePost(id: string): Promise<ActionResult> {
   try {
     const user = await requireUser(BLOG_ROLES);
-    const post = await db.post.findUnique({ where: { id }, include: { author: { select: { userId: true } } } });
+    const post = await ownPost(user, id);
     if (!post) return { ok: true, data: undefined };
-    if (!isBlogManager(user.role)) {
-      // Authors may delete only their own posts that were never published.
-      if (post.author.userId !== user.id || post.publishedAt) {
-        throw new ForbiddenError("Published posts can't be deleted by authors. Change the status to Archived instead.");
-      }
+    if (!post.trashedAt) return { ok: false, error: "Move the post to the Trash first, then delete it from there." };
+    if (!isBlogManager(user.role) && post.publishedAt) {
+      // Authors may permanently delete only their own posts that were never published.
+      throw new ForbiddenError("A post that has been published can only be permanently deleted by an editor or admin.");
     }
     await db.$transaction([
       db.post.delete({ where: { id } }), // cascades to seo + revisions
@@ -251,10 +323,7 @@ export async function deletePost(id: string): Promise<ActionResult> {
         data: { actorId: user.id, action: "post.delete", entityType: "Post", entityId: id, changes: { title: post.title, slug: post.slug } },
       }),
     ]);
-    revalidatePath("/admin/posts/");
-    revalidatePath(postPath(post.slug));
-    revalidatePath("/blog/", "layout");
-    revalidatePath("/sitemap.xml");
+    revalidatePost(post.slug);
     return { ok: true, data: undefined };
   } catch (err) {
     return fail(err);

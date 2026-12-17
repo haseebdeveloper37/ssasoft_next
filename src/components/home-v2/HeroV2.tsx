@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useContactForm } from "@/lib/forms/useContactForm";
 import FieldError from "@/lib/forms/FieldError";
 import { MESSAGE_MAX, NAME_MAX, PHONE_MAX } from "@/lib/forms/contact";
+import RecaptchaNotice from "@/components/forms/RecaptchaNotice";
 
 
 const services = [
@@ -27,7 +28,7 @@ function Arrow() {
 }
 
 export default function HeroV2() {
-  const { status, notice, handleSubmit, sending, errors, errorId, field } = useContactForm("home-hero");
+  const { status, notice, handleSubmit, onFocus, sending, errors, errorId, field } = useContactForm("home-hero");
 
   return (
     <section className="hv2-hero" aria-labelledby="hv2-hero-heading">
@@ -64,7 +65,7 @@ export default function HeroV2() {
         <div className="hv2-consult">
           <h2>Get a free consultation</h2>
           <p className="hv2-consult-sub">Your next chapter starts with a conversation.</p>
-          <form className="hv2-form" onSubmit={handleSubmit} aria-busy={sending} noValidate>
+          <form className="hv2-form" onSubmit={handleSubmit} onFocus={onFocus} aria-busy={sending} noValidate>
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="form-hp" />
             <label>
               Full name
@@ -106,6 +107,7 @@ export default function HeroV2() {
             <p className={`hv2-form-full hv2-form-notice form-notice--${status}`} role="status" aria-live="polite">
               {notice}
             </p>
+            <RecaptchaNotice className="hv2-form-full" />
           </form>
         </div>
       </div>

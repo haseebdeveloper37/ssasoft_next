@@ -61,6 +61,20 @@ enum ApplicationStatus {
   HIRED
 }
 
+/// Which public form a FormSubmission came from.
+enum FormType {
+  CONTACT
+  NEWSLETTER
+}
+
+/// Follow-up state of a FormSubmission in the dashboard.
+enum SubmissionStatus {
+  NEW
+  CONTACTED
+  CLOSED
+  SPAM
+}
+
 enum UserTokenType {
   PASSWORD_RESET
   INVITE
@@ -140,16 +154,19 @@ model AuditLog {
 
 /// Public byline. Imported WordPress authors may have no User (userId = null).
 model Author {
-  id         String  @id @default(cuid())
-  userId     String? @unique
-  user       User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
-  name       String
-  slug       String  @unique @db.VarChar(200)
-  bio        String? @db.Text
-  avatarId   String?
-  avatar     Media?  @relation("AuthorAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
-  wpAuthorId Int?    @unique
-  posts      Post[]
+  id            String  @id @default(cuid())
+  userId        String? @unique
+  user          User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name          String
+  slug          String  @unique @db.VarChar(200)
+  bio           String? @db.Text
+  /// Designation shown in post bylines, e.g. "Content Writer".
+  jobTitle      String? @db.VarChar(150)
+  avatarId      String?
+  avatar        Media?  @relation("AuthorAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
+  wpAuthorId    Int?    @unique
+  posts         Post[]
+  reviewedPosts Post[]  @relation("PostReviewer")
 
   @@map("authors")
 }
@@ -172,15 +189,23 @@ model Post {
   featuredImage   Media?         @relation("PostFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
   authorId        String
   author          Author         @relation(fields: [authorId], references: [id])
+  /// "Reviewed by" in the byline (the public profile of a dashboard user).
+  reviewerId      String?
+  reviewer        Author?        @relation("PostReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
   categories      Category[]     @relation("post_categories")
   tags            Tag[]          @relation("post_tags")
   seo             Seo?
   revisions       PostRevision[]
   /// Original WordPress path, kept for URL-parity checks.
   legacyPath      String?        @db.VarChar(500)
+  /// Set while the post is in the Trash. A trashed post is also set to DRAFT so it is never public.
+  trashedAt         DateTime?
+  /// The status to put back when the post is restored from the Trash.
+  statusBeforeTrash ContentStatus?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
+  @@index([trashedAt])
   @@index([status, publishedAt])
   @@index([status, scheduledAt])
   @@index([authorId, status])
@@ -243,16 +268,12 @@ model CaseStudy {
   industryId      String?
   industry        Industry?         @relation(fields: [industryId], references: [id], onDelete: SetNull)
   services        Service[]         @relation("case_study_services")
-  challenge       Json
-  challengeHtml   String            @db.LongText
-  solution        Json
-  solutionHtml    String            @db.LongText
-  results         Json
-  resultsHtml     String            @db.LongText
-  metrics         CaseStudyMetric[]
+  /// Every page section (hero, glimpse, overview, challenges, solution, features, tech, results, comparison, CTA)
+  /// as one JSON document. Its shape is defined and validated by src/lib/case-studies/content.ts.
+  content         Json
+  /// Archive card image and the default social-sharing image.
   featuredImageId String?
   featuredImage   Media?            @relation("CaseStudyFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
-  gallery         CaseStudyImage[]
   status          ContentStatus     @default(DRAFT)
   featured        Boolean           @default(false)
   sortOrder       Int               @default(0)
@@ -261,41 +282,18 @@ model CaseStudy {
   seo             Seo?
   createdById     String?
   createdBy       User?             @relation("CaseStudyCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  /// Set while the case study is in the Trash. A trashed case study is also set to DRAFT so it is never public.
+  trashedAt         DateTime?
+  /// The status to put back when the case study is restored from the Trash.
+  statusBeforeTrash ContentStatus?
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
+  @@index([trashedAt])
   @@index([status, publishedAt])
   @@index([status, scheduledAt])
   @@index([featured, sortOrder])
   @@map("case_studies")
-}
-
-/// Headline result, e.g. label "Conversion rate", value "+45%".
-model CaseStudyMetric {
-  id          String    @id @default(cuid())
-  caseStudyId String
-  caseStudy   CaseStudy @relation(fields: [caseStudyId], references: [id], onDelete: Cascade)
-  label       String    @db.VarChar(255)
-  value       String    @db.VarChar(100)
-  description String?   @db.Text
-  sortOrder   Int       @default(0)
-
-  @@index([caseStudyId, sortOrder])
-  @@map("case_study_metrics")
-}
-
-/// Ordered gallery image of a case study.
-model CaseStudyImage {
-  caseStudyId String
-  caseStudy   CaseStudy @relation(fields: [caseStudyId], references: [id], onDelete: Cascade)
-  mediaId     String
-  media       Media     @relation(fields: [mediaId], references: [id], onDelete: Cascade)
-  sortOrder   Int       @default(0)
-  caption     String?   @db.VarChar(500)
-
-  @@id([caseStudyId, mediaId])
-  @@index([mediaId])
-  @@map("case_study_images")
 }
 
 model Industry {
@@ -340,9 +338,14 @@ model Job {
   applications    Application[]
   createdById     String?
   createdBy       User?          @relation("JobCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  /// Set while the job is in the Trash. A trashed job is also set to DRAFT so it is never public.
+  trashedAt         DateTime?
+  /// The status to put back when the job is restored from the Trash.
+  statusBeforeTrash JobStatus?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
+  @@index([trashedAt])
   @@index([status, postedAt])
   @@map("jobs")
 }
@@ -384,6 +387,42 @@ model Application {
   @@map("applications")
 }
 
+// ─── Form submissions ───────────────────────────────────────────────────────
+
+/// One public form submission (enquiry or newsletter sign-up). Saved before the notification
+/// email is sent, so a lead is kept even if email delivery fails. Career applications live in Application.
+model FormSubmission {
+  id         String           @id @default(cuid())
+  form       FormType
+  /// Where on the site it was sent from, e.g. "home-hero", "contact-page", "case-studies", "blog".
+  source     String           @db.VarChar(50)
+  name       String?          @db.VarChar(100)
+  /// Stored lowercase.
+  email      String           @db.VarChar(254)
+  phone      String?          @db.VarChar(50)
+  company    String?          @db.VarChar(200)
+  service    String?          @db.VarChar(100)
+  message    String?          @db.Text
+  status     SubmissionStatus @default(NEW)
+  /// Internal notes; never shown to the visitor.
+  notes      String?          @db.Text
+  /// Whether the notification email to the team inbox was sent.
+  emailSent  Boolean          @default(false)
+  /// Google reCAPTCHA v3 score, 0.0 (bot) – 1.0 (human). Null when reCAPTCHA was off or unavailable.
+  recaptchaScore Float?
+  /// The page the visitor was on (Referer), when the browser sent it.
+  pageUrl    String?          @db.VarChar(1024)
+  ip         String?          @db.VarChar(45)
+  userAgent  String?          @db.VarChar(512)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@index([form, status, createdAt])
+  @@index([status, createdAt])
+  @@index([email])
+  @@map("form_submissions")
+}
+
 // ─── Shared ─────────────────────────────────────────────────────────────────
 
 /// Media library. Every reference to a Media row is optional and becomes null if the row is deleted.
@@ -412,7 +451,6 @@ model Media {
   seoTwitterImages  Seo[]            @relation("SeoTwitterImage")
   caseStudyLogos    CaseStudy[]      @relation("CaseStudyClientLogo")
   caseStudyFeatured CaseStudy[]      @relation("CaseStudyFeaturedImage")
-  caseStudyGallery  CaseStudyImage[]
 
   @@map("media")
 }

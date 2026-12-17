@@ -1,15 +1,7 @@
-import { BlogHome, blogMetadata, pageFromParam } from "@/components/blog/archives";
+import { permanentRedirect } from "next/navigation";
+import { BLOG_PATH } from "@/lib/blog";
 
-// Cached and regenerated at most every 5 minutes; saving a post in the admin refreshes it immediately.
-export const revalidate = 300;
-
-type Params = { params: Promise<{ page: string }> };
-export const generateStaticParams = async () => [];
-
-export async function generateMetadata({ params }: Params) {
-  return blogMetadata(pageFromParam((await params).page));
-}
-
-export default async function BlogPagedPage({ params }: Params) {
-  return <BlogHome page={pageFromParam((await params).page)} />;
+// The blog home now lists every post on one page, so old /blog/page/N/ links go to /blog/.
+export default function BlogPagedPage() {
+  permanentRedirect(BLOG_PATH);
 }
