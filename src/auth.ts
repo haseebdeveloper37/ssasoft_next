@@ -1,66 +1,66 @@
 import "server-only";
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs";
 import { z } from "zod";
 import type { Role } from "@prisma/client";
 import { db } from "@/lib/db";
-
-const MAX_FAILED_LOGINS = 5;
-const LOCK_MINUTES = 15;
-let dummyHash: string | undefined;
+import { checkPassword, markSignedIn, twoFactorEnabled, verifyCode } from "@/lib/login";
 
 class AccountLocked extends CredentialsSignin {
   code = "locked";
 }
+class WrongCode extends CredentialsSignin {
+  code = "wrong_code";
+}
+class CodeExpired extends CredentialsSignin {
+  code = "code_expired";
+}
+class TooManyCodes extends CredentialsSignin {
+  code = "too_many_codes";
+}
 
-const credentialsSchema = z.object({
+const passwordSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
   password: z.string().min(1).max(200),
 });
+const codeSchema = z.object({
+  challenge: z.string().min(1).max(100),
+  code: z.string().min(1).max(20),
+});
 
-// Auth.js v5 with email + password. The Credentials provider only supports JWT sessions,
-// so there is no session table: the signed, encrypted cookie holds { uid, role, sv }.
+// Auth.js v5 with email + password, plus an emailed 6-digit code when two-factor sign-in is on
+// (src/lib/login.ts: on in production unless ADMIN_LOGIN_2FA=off). The Credentials provider only supports
+// JWT sessions, so there is no session table: the signed, encrypted cookie holds { uid, role, sv }.
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: 60 * 60 * 12 }, // 12 hours
   pages: { signIn: "/admin/login/" },
   providers: [
     Credentials({
-      credentials: { email: {}, password: {} },
+      credentials: { email: {}, password: {}, challenge: {}, code: {} },
       async authorize(raw) {
-        const parsed = credentialsSchema.safeParse(raw);
-        if (!parsed.success) return null;
-        const { email, password } = parsed.data;
-
-        const user = await db.user.findUnique({ where: { email } });
-        if (!user || !user.active) {
-          // Spend the same time as a real check so response timing doesn't reveal which emails exist.
-          dummyHash ??= await bcrypt.hash("not-a-real-password", 12);
-          await bcrypt.compare(password, dummyHash);
-          return null;
-        }
-        if (user.lockedUntil && user.lockedUntil > new Date()) throw new AccountLocked();
-
-        const ok = await bcrypt.compare(password, user.passwordHash);
-        if (!ok) {
-          const failed = user.failedLoginCount + 1;
-          await db.user.update({
-            where: { id: user.id },
-            data: {
-              failedLoginCount: failed >= MAX_FAILED_LOGINS ? 0 : failed,
-              lockedUntil: failed >= MAX_FAILED_LOGINS ? new Date(Date.now() + LOCK_MINUTES * 60_000) : null,
-            },
-          });
-          await db.auditLog.create({
-            data: { actorId: user.id, action: "auth.login_failed", entityType: "User", entityId: user.id },
-          });
-          return null;
+        let userId: string;
+        if (twoFactorEnabled()) {
+          // Two-factor: only a correct emailed code signs in. The password was checked when the code was sent
+          // (src/app/admin/login/actions.ts); email + password alone are refused here, including when posted
+          // straight to /api/auth/callback/credentials.
+          const parsed = codeSchema.safeParse(raw);
+          if (!parsed.success) return null;
+          const result = await verifyCode(parsed.data.challenge, parsed.data.code);
+          if (result.status === "wrong") throw new WrongCode();
+          if (result.status === "too_many") throw new TooManyCodes();
+          if (result.status === "expired") throw new CodeExpired();
+          userId = result.userId;
+        } else {
+          const parsed = passwordSchema.safeParse(raw);
+          if (!parsed.success) return null;
+          const result = await checkPassword(parsed.data.email, parsed.data.password);
+          if (result.status === "locked") throw new AccountLocked();
+          if (result.status !== "ok") return null;
+          userId = result.user.id;
         }
 
-        await db.user.update({
-          where: { id: user.id },
-          data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() },
-        });
+        const user = await markSignedIn(userId);
+        if (!user.active) return null;
         return { id: user.id, name: user.name, email: user.email, role: user.role, sessionVersion: user.sessionVersion };
       },
     }),

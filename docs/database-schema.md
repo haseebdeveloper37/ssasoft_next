@@ -544,6 +544,27 @@ Relation fields such as `post` and `author` exist only in Prisma, not as columns
 
 **Indexes:** `(userId, type)`.
 
+### 4.2a LoginChallenge — `login_challenges`
+
+**What:** the second sign-in step. After a correct password, a 6-digit code is emailed; this row is the pending sign-in until the code is entered.
+**Why:** a stolen password alone can't open the dashboard. On in production; `ADMIN_LOGIN_2FA` overrides it. Logic: `src/lib/login.ts`.
+
+| Field | Type | Required | MySQL type | Notes |
+|---|---|---|---|---|
+| id | String | ✔ | | PK |
+| userId | String | ✔ | | FK → User. Deleted with the user. |
+| tokenHash | String | ✔ | CHAR(64) | Unique. SHA-256 of the random token in the browser's httpOnly `adm_login_challenge` cookie. |
+| codeHash | String | ✔ | CHAR(64) | HMAC-SHA256 of the code, keyed with `AUTH_SECRET`, so a database copy alone can't be brute-forced back to a code. |
+| attempts | Int | ✔ | | Wrong codes for the current code. At 5 the sign-in must start again. |
+| sends | Int | ✔ | | Emails sent (first + resends). At most 4. |
+| lastSentAt | DateTime | ✔ | | Resends wait 30 s after the previous email. |
+| expiresAt | DateTime | ✔ | | 10 minutes after each email. |
+| usedAt | DateTime | — | | Set when the right code signs in. A used row is rejected. |
+| ip | String | — | VARCHAR(45) | Where the password was entered. |
+| createdAt | DateTime | ✔ | | At most 5 rows per user per 15 minutes. Rows older than a day are deleted when a new sign-in starts. |
+
+**Indexes:** `(userId, createdAt)`.
+
 ### 4.3 AuditLog — `audit_logs`
 
 **What:** an append-only list of important actions (who, what, on which record, what changed).
@@ -927,7 +948,8 @@ Optionally, email the candidate when the status becomes `INTERVIEW` or `REJECTED
   2. Reject the sign-in if `active = false` or `lockedUntil > now`.
   3. Run `bcrypt.compare`.
   4. On failure, increment `failedLoginCount`. After 5 failures, set `lockedUntil` to now + 15 min.
-  5. On success, reset the counter, set `lastLoginAt`, and put `sessionVersion` into the JWT.
+  5. With two-step sign-in off: on success, reset the counter, set `lastLoginAt`, and put `sessionVersion` into the JWT.
+  6. With two-step sign-in on (production): on success, create a `login_challenges` row, email the 6-digit code and set the challenge cookie. Entering the right code marks the row used and then does step 5. Auth.js refuses email + password alone in this mode.
 - **Every request:** the `jwt` callback compares the token's `sessionVersion` with the database value. They can be cached briefly. A mismatch means the user is signed out.
 - **Forgot password:**
   1. Create a random token. Insert into `user_tokens` with `type = PASSWORD_RESET`, `tokenHash = sha256(token)` and `expiresAt` = now + 1 h. Email the link.

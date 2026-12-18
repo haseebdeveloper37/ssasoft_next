@@ -94,6 +94,7 @@ RESUME_DIR=/var/lib/ssasoft/resumes
 | `DATABASE_URL` | `mysql://ssasoft:PASSWORD@localhost:3306/ssasoft` | URL-encode special characters in the password (`@` → `%40`, `#` → `%23`, `!` → `%21`) |
 | `AUTH_SECRET` | *(random)* | Signs and encrypts login sessions. Generate **on the server**: `openssl rand -base64 32`. Changing it signs everyone out. Never reuse the development value. |
 | `AUTH_TRUST_HOST` | `true` | Required by Auth.js when running behind a proxy outside Vercel |
+| `ADMIN_LOGIN_2FA` | *(leave empty)* | Dashboard sign-in emails a 6-digit code after the password. Empty = on in production, off in `pnpm dev`. `off` turns it off (not recommended). **Needs working SMTP**, or no one can sign in. |
 | `NEXT_PUBLIC_SITE_URL` | `https://ssasoft.com` | **Read at build time.** Must be set before `pnpm build`. Used for canonical URLs, sitemap, structured data and links in emails. No trailing slash. |
 | `UPLOAD_DIR` | `/var/lib/ssasoft/uploads` | See §4 |
 | `RESUME_DIR` | `/var/lib/ssasoft/resumes` | See §4 |
@@ -110,7 +111,7 @@ RESUME_DIR=/var/lib/ssasoft/resumes
 | `CONTACT_TO_EMAIL` | `info@ssasoft.com` | Inbox for contact-form leads and job-application alerts. Defaults to `SMTP_FROM`. |
 | `SMTP_SECURE` | *(leave empty)* | Only to override the TLS mode |
 
-Email is sent for: contact forms, job-application alerts and candidate confirmations, password-reset links, and new-user invitations.
+Email is sent for: contact forms, job-application alerts and candidate confirmations, dashboard sign-in codes, password-reset links, and new-user invitations.
 
 **Deliverability:** authenticate the sending domain in Brevo. Add the **SPF**, **DKIM** and **DMARC** DNS records Brevo shows for `ssasoft.com`. Without them, mail lands in spam or is rejected. Test sending once the records are live.
 
@@ -280,7 +281,7 @@ Built in:
 
 - [ ] `https://<domain>/` loads; view source shows `https://ssasoft.com/...` canonical URLs (not `localhost`)
 - [ ] `https://<domain>/sitemap.xml` and `/robots.txt` load
-- [ ] Sign in at `/admin/login/`
+- [ ] Sign in at `/admin/login/`: after the password, a 6-digit code arrives by email (check spam) and signs you in
 - [ ] Upload a blog featured image (under 1 MB); it appears at `/uploads/YYYY/MM/...`
 - [ ] Publish a test post; it shows on `/blog/`
 - [ ] Send the contact form; the lead arrives at `CONTACT_TO_EMAIL` (check spam, and Brevo's logs)
