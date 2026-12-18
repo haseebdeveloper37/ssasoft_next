@@ -4,8 +4,8 @@ import type { Role } from "@prisma/client";
 
 export const ROLES: { value: Role; label: string; description: string }[] = [
   { value: "ADMIN", label: "Administrator", description: "Full access to everything, including managing users." },
-  { value: "EDITOR", label: "Editor", description: "All blog posts and categories." },
-  { value: "AUTHOR", label: "Author", description: "Writes and publishes their own blog posts." },
+  { value: "EDITOR", label: "Editor", description: "All blog posts and categories, case studies, and form submissions." },
+  { value: "AUTHOR", label: "Author", description: "Writes and publishes their own blog posts; case studies and form submissions." },
   { value: "HR", label: "HR", description: "Jobs and candidate applications." },
 ];
 

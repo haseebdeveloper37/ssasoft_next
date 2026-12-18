@@ -9,13 +9,13 @@ export const BLOG_ROLES: Role[] = ["ADMIN", "EDITOR", "AUTHOR"];
 export const BLOG_MANAGER_ROLES: Role[] = ["ADMIN", "EDITOR"];
 export const MEDIA_ROLES: Role[] = ["ADMIN", "EDITOR", "AUTHOR", "HR"];
 /** Case studies (create, edit, publish, trash, delete). */
-export const CASE_STUDY_ROLES: Role[] = ["ADMIN", "EDITOR"];
+export const CASE_STUDY_ROLES: Role[] = ["ADMIN", "EDITOR", "AUTHOR"];
 /** Jobs and applications (incl. resume downloads). */
 export const HR_ROLES: Role[] = ["ADMIN", "HR"];
 /** Only these may permanently delete an application (personal-data removal requests). */
 export const APPLICATION_DELETE_ROLES: Role[] = ["ADMIN"];
-/** Form submissions (enquiries, newsletter sign-ups): view, follow up, delete. They hold visitors' contact details. */
-export const SUBMISSION_ROLES: Role[] = ["ADMIN"];
+/** Form submissions (enquiries, newsletter sign-ups): view, follow up, export, delete. They hold visitors' contact details. */
+export const SUBMISSION_ROLES: Role[] = ["ADMIN", "EDITOR", "AUTHOR"];
 /** User management. */
 export const USER_ADMIN_ROLES: Role[] = ["ADMIN"];
 

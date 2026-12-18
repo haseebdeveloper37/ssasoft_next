@@ -1000,11 +1000,11 @@ Optionally, email the candidate when the status becomes `INTERVIEW` or `REJECTED
 | Blog — Revisions | R, restore | R, restore | R, restore on *own* posts | — |
 | SEO (on posts / case studies) | CRUD | CRUD | U on *own* posts | — |
 | SEO (on jobs) | CRUD | — | — | CRUD |
-| **Case Studies** (+ industries) | CRUDP | CRUDP | — | — |
+| **Case Studies** (+ industries) | CRUDP | CRUDP | CRUDP | — |
 | **Jobs — Jobs** | CRUDP | — | — | CRUDP |
 | Jobs — Applications | R, U, P, D | — | — | R, U, P |
 | Jobs — Resume download | ✔ | — | — | ✔ |
-| **Form submissions** (enquiries, newsletter sign-ups, CSV export) | R, U, P, D | — | — | — |
+| **Form submissions** (enquiries, newsletter sign-ups, CSV export) | R, U, P, D | R, U, P, D | R, U, P, D | — |
 | **Media library** | CRUD | CRUD | C, R; U and D *own* (only if unused) | C, R |
 | **Redirects** | CRUD | CRUD | — | — |
 | **Users** (add, edit, roles, deactivate, delete, reset passwords) | CRUD | — | — | — |
@@ -1014,7 +1014,7 @@ Optionally, email the candidate when the status becomes `INTERVIEW` or `REJECTED
 Rules:
 
 - **Authors publish directly.** They can publish, edit and unpublish (archive) **their own** posts. They cannot touch other authors' posts.
-- **Form submissions hold visitors' contact details**, so only Administrators can see, export or delete them. Widen `SUBMISSION_ROLES` in `src/lib/authz.ts` to give another role access.
+- **Form submissions hold visitors' contact details.** Administrators, Editors and Authors can see, export and delete them; HR can't. The list is `SUBMISSION_ROLES` in `src/lib/authz.ts`.
 - **Applications hold personal data.** Only Administrators can hard-delete them, for data-removal requests. HR rejects instead.
 - **The last active Administrator** can never be demoted, disabled or deleted. Nobody can change their own role or deactivate/delete themselves.
 - **Super Admin was merged into Administrator** (migration `merge_super_admin_into_admin`, 2026-12-15).
