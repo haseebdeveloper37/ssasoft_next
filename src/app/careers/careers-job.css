@@ -16,7 +16,7 @@
 .job-body section + section { margin-top: 40px; }
 .job-body h2 { margin: 0 0 16px; font: 700 26px var(--f-menu); color: #0a0a14; }
 .job-prose { font-size: 17px; }
-.job-prose > :first-child { margin-top: 0; }
+.job-prose > :first-child { margin-top: 0; text-align: justify; }
 
 .job-facts { position: sticky; top: 100px; padding: 26px; border-radius: 16px; background: #f6f8fd; border: 1px solid #e7eaf2; }
 .job-facts h2 { margin: 0 0 14px; font: 700 19px var(--f-menu); }
