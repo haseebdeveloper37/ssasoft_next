@@ -105,10 +105,11 @@ model User {
   author             Author?
   revisions          PostRevision[]
   tokens             UserToken[]
+  loginChallenges    LoginChallenge[]
   auditLogs          AuditLog[]
-  mediaUploaded      Media[]        @relation("MediaUploadedBy")
-  jobsCreated        Job[]          @relation("JobCreatedBy")
-  caseStudiesCreated CaseStudy[]    @relation("CaseStudyCreatedBy")
+  mediaUploaded      Media[]          @relation("MediaUploadedBy")
+  jobsCreated        Job[]            @relation("JobCreatedBy")
+  caseStudiesCreated CaseStudy[]      @relation("CaseStudyCreatedBy")
 
   @@map("users")
 }
@@ -126,6 +127,29 @@ model UserToken {
 
   @@index([userId, type])
   @@map("user_tokens")
+}
+
+/// The second sign-in step (2FA): once the password is right, a 6-digit code is emailed and must be entered.
+/// The browser holds the raw token in an httpOnly cookie; only its SHA-256 is stored. The code is stored as an
+/// HMAC keyed with AUTH_SECRET, so a database leak alone can't be brute-forced back to a code.
+model LoginChallenge {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique @db.Char(64)
+  codeHash   String    @db.Char(64)
+  /// Wrong codes entered for the current code.
+  attempts   Int       @default(0)
+  /// Emails sent for this challenge (1 + resends).
+  sends      Int       @default(1)
+  lastSentAt DateTime  @default(now())
+  expiresAt  DateTime
+  usedAt     DateTime?
+  ip         String?   @db.VarChar(45)
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@map("login_challenges")
 }
 
 /// Append-only record of who did what. Also serves as application status history.
@@ -172,38 +196,38 @@ model Author {
 }
 
 model Post {
-  id              String         @id @default(cuid())
-  wpId            Int?           @unique
-  title           String         @db.VarChar(255)
-  slug            String         @unique @db.VarChar(200)
-  excerpt         String?        @db.Text
+  id                String         @id @default(cuid())
+  wpId              Int?           @unique
+  title             String         @db.VarChar(255)
+  slug              String         @unique @db.VarChar(200)
+  excerpt           String?        @db.Text
   /// TipTap JSON (editor source).
-  content         Json
+  content           Json
   /// Rendered HTML served on the public site.
-  contentHtml     String         @db.LongText
-  status          ContentStatus  @default(DRAFT)
+  contentHtml       String         @db.LongText
+  status            ContentStatus  @default(DRAFT)
   /// Set on first publish only; never changed by later republishes.
-  publishedAt     DateTime?
-  scheduledAt     DateTime?
-  featuredImageId String?
-  featuredImage   Media?         @relation("PostFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
-  authorId        String
-  author          Author         @relation(fields: [authorId], references: [id])
+  publishedAt       DateTime?
+  scheduledAt       DateTime?
+  featuredImageId   String?
+  featuredImage     Media?         @relation("PostFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
+  authorId          String
+  author            Author         @relation(fields: [authorId], references: [id])
   /// "Reviewed by" in the byline (the public profile of a dashboard user).
-  reviewerId      String?
-  reviewer        Author?        @relation("PostReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
-  categories      Category[]     @relation("post_categories")
-  tags            Tag[]          @relation("post_tags")
-  seo             Seo?
-  revisions       PostRevision[]
+  reviewerId        String?
+  reviewer          Author?        @relation("PostReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  categories        Category[]     @relation("post_categories")
+  tags              Tag[]          @relation("post_tags")
+  seo               Seo?
+  revisions         PostRevision[]
   /// Original WordPress path, kept for URL-parity checks.
-  legacyPath      String?        @db.VarChar(500)
+  legacyPath        String?        @db.VarChar(500)
   /// Set while the post is in the Trash. A trashed post is also set to DRAFT so it is never public.
   trashedAt         DateTime?
   /// The status to put back when the post is restored from the Trash.
   statusBeforeTrash ContentStatus?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 
   @@index([trashedAt])
   @@index([status, publishedAt])
@@ -255,39 +279,39 @@ model Tag {
 // ─── Case studies ───────────────────────────────────────────────────────────
 
 model CaseStudy {
-  id              String            @id @default(cuid())
-  title           String            @db.VarChar(255)
-  slug            String            @unique @db.VarChar(200)
+  id                String         @id @default(cuid())
+  title             String         @db.VarChar(255)
+  slug              String         @unique @db.VarChar(200)
   /// Listing-card text.
-  summary         String?           @db.Text
-  clientName      String            @db.VarChar(255)
+  summary           String?        @db.Text
+  clientName        String         @db.VarChar(255)
   /// false for NDA clients: show the industry only.
-  showClientName  Boolean           @default(true)
-  clientLogoId    String?
-  clientLogo      Media?            @relation("CaseStudyClientLogo", fields: [clientLogoId], references: [id], onDelete: SetNull)
-  industryId      String?
-  industry        Industry?         @relation(fields: [industryId], references: [id], onDelete: SetNull)
-  services        Service[]         @relation("case_study_services")
+  showClientName    Boolean        @default(true)
+  clientLogoId      String?
+  clientLogo        Media?         @relation("CaseStudyClientLogo", fields: [clientLogoId], references: [id], onDelete: SetNull)
+  industryId        String?
+  industry          Industry?      @relation(fields: [industryId], references: [id], onDelete: SetNull)
+  services          Service[]      @relation("case_study_services")
   /// Every page section (hero, glimpse, overview, challenges, solution, features, tech, results, comparison, CTA)
   /// as one JSON document. Its shape is defined and validated by src/lib/case-studies/content.ts.
-  content         Json
+  content           Json
   /// Archive card image and the default social-sharing image.
-  featuredImageId String?
-  featuredImage   Media?            @relation("CaseStudyFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
-  status          ContentStatus     @default(DRAFT)
-  featured        Boolean           @default(false)
-  sortOrder       Int               @default(0)
-  publishedAt     DateTime?
-  scheduledAt     DateTime?
-  seo             Seo?
-  createdById     String?
-  createdBy       User?             @relation("CaseStudyCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  featuredImageId   String?
+  featuredImage     Media?         @relation("CaseStudyFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
+  status            ContentStatus  @default(DRAFT)
+  featured          Boolean        @default(false)
+  sortOrder         Int            @default(0)
+  publishedAt       DateTime?
+  scheduledAt       DateTime?
+  seo               Seo?
+  createdById       String?
+  createdBy         User?          @relation("CaseStudyCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   /// Set while the case study is in the Trash. A trashed case study is also set to DRAFT so it is never public.
   trashedAt         DateTime?
   /// The status to put back when the case study is restored from the Trash.
   statusBeforeTrash ContentStatus?
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 
   @@index([trashedAt])
   @@index([status, publishedAt])
@@ -318,32 +342,32 @@ model Service {
 // ─── Jobs & applications ────────────────────────────────────────────────────
 
 model Job {
-  id              String         @id @default(cuid())
-  title           String         @db.VarChar(255)
-  slug            String         @unique @db.VarChar(200)
-  location        String         @db.VarChar(255)
-  employmentType  EmploymentType @default(FULL_TIME)
-  workMode        WorkMode       @default(ONSITE)
-  education       String?        @db.VarChar(500)
+  id                String         @id @default(cuid())
+  title             String         @db.VarChar(255)
+  slug              String         @unique @db.VarChar(200)
+  location          String         @db.VarChar(255)
+  employmentType    EmploymentType @default(FULL_TIME)
+  workMode          WorkMode       @default(ONSITE)
+  education         String?        @db.VarChar(500)
   /// Minimum years of experience, e.g. 2.5.
-  experienceYears Decimal?       @db.Decimal(4, 1)
+  experienceYears   Decimal?       @db.Decimal(4, 1)
   /// TipTap JSON.
-  description     Json
+  description       Json
   /// TipTap JSON.
-  requirements    Json?
-  status          JobStatus      @default(DRAFT)
-  postedAt        DateTime?
-  closesAt        DateTime?
-  seo             Seo?
-  applications    Application[]
-  createdById     String?
-  createdBy       User?          @relation("JobCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  requirements      Json?
+  status            JobStatus      @default(DRAFT)
+  postedAt          DateTime?
+  closesAt          DateTime?
+  seo               Seo?
+  applications      Application[]
+  createdById       String?
+  createdBy         User?          @relation("JobCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   /// Set while the job is in the Trash. A trashed job is also set to DRAFT so it is never public.
   trashedAt         DateTime?
   /// The status to put back when the job is restored from the Trash.
   statusBeforeTrash JobStatus?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 
   @@index([trashedAt])
   @@index([status, postedAt])
@@ -392,30 +416,30 @@ model Application {
 /// One public form submission (enquiry or newsletter sign-up). Saved before the notification
 /// email is sent, so a lead is kept even if email delivery fails. Career applications live in Application.
 model FormSubmission {
-  id         String           @id @default(cuid())
-  form       FormType
+  id             String           @id @default(cuid())
+  form           FormType
   /// Where on the site it was sent from, e.g. "home-hero", "contact-page", "case-studies", "blog".
-  source     String           @db.VarChar(50)
-  name       String?          @db.VarChar(100)
+  source         String           @db.VarChar(50)
+  name           String?          @db.VarChar(100)
   /// Stored lowercase.
-  email      String           @db.VarChar(254)
-  phone      String?          @db.VarChar(50)
-  company    String?          @db.VarChar(200)
-  service    String?          @db.VarChar(100)
-  message    String?          @db.Text
-  status     SubmissionStatus @default(NEW)
+  email          String           @db.VarChar(254)
+  phone          String?          @db.VarChar(50)
+  company        String?          @db.VarChar(200)
+  service        String?          @db.VarChar(100)
+  message        String?          @db.Text
+  status         SubmissionStatus @default(NEW)
   /// Internal notes; never shown to the visitor.
-  notes      String?          @db.Text
+  notes          String?          @db.Text
   /// Whether the notification email to the team inbox was sent.
-  emailSent  Boolean          @default(false)
+  emailSent      Boolean          @default(false)
   /// Google reCAPTCHA v3 score, 0.0 (bot) – 1.0 (human). Null when reCAPTCHA was off or unavailable.
   recaptchaScore Float?
   /// The page the visitor was on (Referer), when the browser sent it.
-  pageUrl    String?          @db.VarChar(1024)
-  ip         String?          @db.VarChar(45)
-  userAgent  String?          @db.VarChar(512)
-  createdAt  DateTime         @default(now())
-  updatedAt  DateTime         @updatedAt
+  pageUrl        String?          @db.VarChar(1024)
+  ip             String?          @db.VarChar(45)
+  userAgent      String?          @db.VarChar(512)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 
   @@index([form, status, createdAt])
   @@index([status, createdAt])
@@ -445,12 +469,12 @@ model Media {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  postsFeatured     Post[]           @relation("PostFeaturedImage")
-  authorAvatars     Author[]         @relation("AuthorAvatar")
-  seoOgImages       Seo[]            @relation("SeoOgImage")
-  seoTwitterImages  Seo[]            @relation("SeoTwitterImage")
-  caseStudyLogos    CaseStudy[]      @relation("CaseStudyClientLogo")
-  caseStudyFeatured CaseStudy[]      @relation("CaseStudyFeaturedImage")
+  postsFeatured     Post[]      @relation("PostFeaturedImage")
+  authorAvatars     Author[]    @relation("AuthorAvatar")
+  seoOgImages       Seo[]       @relation("SeoOgImage")
+  seoTwitterImages  Seo[]       @relation("SeoTwitterImage")
+  caseStudyLogos    CaseStudy[] @relation("CaseStudyClientLogo")
+  caseStudyFeatured CaseStudy[] @relation("CaseStudyFeaturedImage")
 
   @@map("media")
 }

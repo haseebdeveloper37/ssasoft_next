@@ -39,3 +39,18 @@ export function sendInviteEmail(user: { name: string; email: string; role: Role 
     ),
   });
 }
+
+export function sendLoginCodeEmail(user: { name: string; email: string }, code: string, minutes: number) {
+  const spaced = `${code.slice(0, 3)} ${code.slice(3)}`;
+  return sendMail({
+    to: user.email,
+    subject: `${code} is your SSA Soft dashboard sign-in code`,
+    text: `Hi ${user.name},\n\nYour SSA Soft dashboard sign-in code is:\n\n${spaced}\n\nIt expires in ${minutes} minutes and works once.\n\nIf you didn't just try to sign in, someone else knows your password: change it straight away from Account in the dashboard, or with "Forgot your password?" on the sign-in page.\n\nSSA Soft`,
+    html: wrap(
+      `<p>Hi ${esc(user.name)},</p><p>Your SSA Soft dashboard sign-in code is:</p>` +
+        `<p style="margin:20px 0;font-size:28px;font-weight:bold;letter-spacing:6px;font-family:Consolas,Menlo,monospace">${spaced}</p>` +
+        `<p style="color:#646970">It expires in ${minutes} minutes and works once.</p>` +
+        `<p style="color:#646970">If you didn't just try to sign in, someone else knows your password: change it straight away from <strong>Account</strong> in the dashboard, or with <strong>Forgot your password?</strong> on the sign-in page.</p>`,
+    ),
+  });
+}

@@ -10,7 +10,7 @@ export const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? 
 export const recaptchaEnabled = RECAPTCHA_SITE_KEY !== "";
 
 /** Names for each form, checked again on the server so a token from one form can't be replayed on another. */
-export type RecaptchaAction = "contact" | "newsletter" | "apply";
+export type RecaptchaAction = "contact" | "newsletter" | "apply" | "login";
 
 type Grecaptcha = { ready(cb: () => void): void; execute(siteKey: string, opts: { action: string }): Promise<string> };
 declare global {

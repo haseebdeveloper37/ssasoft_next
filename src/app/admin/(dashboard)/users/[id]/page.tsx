@@ -29,6 +29,8 @@ const ACTION_LABEL: Record<string, string> = {
   "user.sign_out_everywhere": "Signed out everywhere",
   "user.password_change": "Changed own password",
   "auth.login_failed": "Failed sign-in attempt",
+  "auth.2fa_sent": "Sign-in code emailed",
+  "auth.2fa_failed": "Wrong sign-in code entered",
   "auth.password_reset_request": "Requested a password reset",
   "auth.password_reset": "Reset password via email link",
 };

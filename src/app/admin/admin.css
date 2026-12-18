@@ -277,3 +277,9 @@
 .adm-prose .pc-faq-q { font-weight: 700; margin-bottom: 6px; }
 .adm-prose .pc-faq-q::before { content: "Q: "; color: #2a2f9f; }
 .adm-prose .pc-faq-a > :last-child { margin-bottom: 0; }
+
+/* Sign-in code (two-factor) step */
+.adm-code-input { font-family: Consolas, Menlo, monospace; font-size: 22px !important; letter-spacing: 6px; text-align: center; }
+.adm-login-links { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
+.adm-login-form .adm-linkbtn { width: auto; padding: 0; border: 0; background: none; color: var(--a-primary); font: inherit; cursor: pointer; text-decoration: underline; }
+.adm-login-form .adm-linkbtn:disabled { color: var(--a-muted); cursor: default; }
