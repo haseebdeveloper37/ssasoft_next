@@ -13,7 +13,7 @@ export default function LoginForm({ initial = {} }: { initial?: LoginState }) {
 
   if (state.step === "code") {
     return (
-      <form action={action} className="adm-login-form">
+      <form key="code" action={action} className="adm-login-form">
         <p className="adm-muted">
           We&apos;ve emailed a 6-digit code to <strong>{state.sentTo}</strong>. Enter it to finish signing in. It expires in 10 minutes.
         </p>
@@ -57,7 +57,7 @@ export default function LoginForm({ initial = {} }: { initial?: LoginState }) {
   }
 
   return (
-    <form onSubmit={onSubmit} onFocus={preloadRecaptcha} className="adm-login-form">
+    <form key="password" onSubmit={onSubmit} onFocus={preloadRecaptcha} className="adm-login-form">
       {state.notice && <p className="adm-ok" role="status">{state.notice}</p>}
       <label>Email<input name="email" type="email" autoComplete="username" required maxLength={254} autoFocus /></label>
       <label>Password<PasswordField name="password" autoComplete="current-password" required maxLength={200} /></label>
