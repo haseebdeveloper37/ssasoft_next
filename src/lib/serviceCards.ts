@@ -59,6 +59,7 @@ export const serviceCards: ServiceCard[] = [
       "SEO, PPC, and social campaigns that put your brand in front of ready-to-buy audiences and turn clicks into revenue.",
     image: "digital-marketing.webp",
     alt: "Digital marketing services illustrated by online advertising, social media, and campaign icons above a laptop",
+    href: "/services/digital-marketing/",
   },
   {
     title: "IT Consulting Services",
