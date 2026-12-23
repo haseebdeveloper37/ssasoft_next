@@ -28,20 +28,19 @@ export default function ServicesGrid() {
             <div className="services-card-body">
               <h3>{service.title}</h3>
               <p>{service.description}</p>
-              {service.href && (
-                <Link
-                  className="services-card-link"
-                  href={service.href}
-                  aria-label={`Learn more about ${service.title}`}
-                >
-                  <span className="services-card-cta">
-                    Learn More
-                    <span className="services-card-arrow" aria-hidden="true">
-                      <ArrowRight size={16} strokeWidth={2.5} />
-                    </span>
+              {/* Services without their own page yet link to "#" so every card shows Learn More. */}
+              <Link
+                className="services-card-link"
+                href={service.href ?? "#"}
+                aria-label={`Learn more about ${service.title}`}
+              >
+                <span className="services-card-cta">
+                  Learn More
+                  <span className="services-card-arrow" aria-hidden="true">
+                    <ArrowRight size={16} strokeWidth={2.5} />
                   </span>
-                </Link>
-              )}
+                </span>
+              </Link>
             </div>
           </li>
         ))}
