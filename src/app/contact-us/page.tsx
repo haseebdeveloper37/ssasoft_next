@@ -7,6 +7,7 @@ import ContactLocation from "@/components/contact-us/ContactLocation";
 import ContactNextSteps from "@/components/contact-us/ContactNextSteps";
 import ContactBooking from "@/components/contact-us/ContactBooking";
 import ContactClarity from "@/components/contact-us/ContactClarity";
+import { SHOW_WHATSAPP_AND_BOOKING } from "@/components/contact-us/flags";
 
 export const metadata: Metadata = pageMetadata({
   title: "Contact Us",
@@ -22,7 +23,7 @@ export default function ContactUsPage() {
       <ContactMain />
       <ContactLocation />
       <ContactNextSteps />
-      <ContactBooking />
+      {SHOW_WHATSAPP_AND_BOOKING && <ContactBooking />}
       <ContactClarity />
     </main>
   );

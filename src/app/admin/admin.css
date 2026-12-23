@@ -1,4 +1,6 @@
 /* Admin dashboard styles. Everything is scoped under .adm so the public site is unaffected. */
+/* The public site capitalises every heading word (globals.css); the dashboard keeps headings as typed. */
+.adm :is(h1, h2, h3, h4, h5, h6) { text-transform: none; }
 .adm {
   --a-bg: #f0f2f5; --a-card: #fff; --a-ink: #1d2327; --a-muted: #646970; --a-line: #dcdcde;
   --a-primary: #2271b1; --a-primary-dark: #135e96; --a-danger: #b32d2e; --a-ok: #00733b;

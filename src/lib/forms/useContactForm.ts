@@ -23,8 +23,14 @@ function validateField(name: ContactField, value: string) {
   return result.success ? undefined : result.error.issues[0]?.message;
 }
 
-/** Client-side validation and submit handling shared by every enquiry form. */
-export function useContactForm(source: ContactInput["source"]) {
+/**
+ * Client-side validation and submit handling shared by every enquiry form.
+ * `invalidNotice` replaces the notice shown when fields fail validation.
+ */
+export function useContactForm(
+  source: ContactInput["source"],
+  { invalidNotice = "Please correct the highlighted fields." }: { invalidNotice?: string } = {},
+) {
   const [status, setStatus] = useState<FormStatus>("idle");
   const [notice, setNotice] = useState("");
   const [errors, setErrors] = useState<Errors>({});
@@ -79,7 +85,7 @@ export function useContactForm(source: ContactInput["source"]) {
       if (Object.keys(next).length) {
         setErrors(next);
         setStatus("error");
-        setNotice("Please correct the highlighted fields.");
+        setNotice(invalidNotice);
         const first = FIELDS.find((f) => next[f]);
         (form.elements.namedItem(first!) as FieldElement | null)?.focus();
         return;

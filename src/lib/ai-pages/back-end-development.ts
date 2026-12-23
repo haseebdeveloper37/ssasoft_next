@@ -14,11 +14,6 @@ import type { AiPageContent } from "./types";
 const icon = (name: string) => `/images/ai-process/${name}`;
 const industry = (file: string) => `/images/ai-industries/${file}`;
 
-/*
- * Content note: the live FAQ is copied from the Software Development Consulting page ("When should we
- * hire a software development consultant?" …). The FAQ below is a DRAFT written from this page's own
- * back-end content and needs review before it replaces the live copy.
- */
 export const backEndDevelopment: AiPageContent = {
   path: "/services/web-development/back-end-development/",
   meta: {
@@ -283,27 +278,26 @@ export const backEndDevelopment: AiPageContent = {
   },
   faq: {
     title: "Frequently Asked Questions",
-    // DRAFT: see the content note at the top of this file.
     items: [
       {
-        q: "What does back end development include?",
-        a: "Back end development covers server-side application logic, APIs, databases, authentication and permissions, integrations with other systems, and the infrastructure that runs them in production.",
+        q: "How much do backend development services cost?",
+        a: "The cost of backend development services depends on application complexity, APIs, database requirements, integrations, security needs, infrastructure, and project scope. A custom estimate is usually prepared after reviewing the technical requirements.",
       },
       {
-        q: "Can SSA Soft work on an existing backend?",
-        a: "Yes. We first review the codebase, architecture, dependencies, database, integrations and performance before recommending refactoring, modernization or continued development, without replacing components that still serve the business well.",
+        q: "How long does backend development take?",
+        a: "A simple backend may take a few weeks, while complex SaaS platforms, enterprise systems, or applications with multiple integrations can require several months. The timeline depends on scope, architecture, existing systems, and testing requirements.",
       },
       {
-        q: "Which backend technology should we use?",
-        a: "The right choice depends on your application's requirements, existing systems, team skills, performance needs and long-term support. We work with technologies such as Node.js, Python, Java and Ruby and recommend the one that fits your system.",
+        q: "Which technology is best for backend development?",
+        a: "There is no single best backend technology. The right choice depends on application requirements, expected traffic, data complexity, scalability needs, existing infrastructure, and the development team's long-term maintenance requirements.",
       },
       {
-        q: "Can you build backends for both web and mobile applications?",
-        a: "Yes. We develop backend systems and APIs that manage user accounts, data, permissions, notifications and transactions for web applications, mobile apps or both.",
+        q: "Can backend development improve application performance?",
+        a: "Yes. Backend optimization can improve response times by addressing inefficient database queries, API bottlenecks, server-side processing, caching, and infrastructure configuration that may be slowing the application.",
       },
       {
-        q: "How do you keep a backend secure and scalable?",
-        a: "Security controls such as authentication, authorization, validation and data-access rules are built in throughout development, and the architecture is planned for expected growth without adding infrastructure the application does not need.",
+        q: "Can SSA Soft build a backend for an existing website or mobile app?",
+        a: "Yes. SSA Soft can develop or extend backend systems for existing web and mobile applications, including APIs, databases, authentication, business logic, and third-party integrations without necessarily rebuilding the user-facing application.",
       },
     ],
   },

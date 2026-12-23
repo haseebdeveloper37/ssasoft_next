@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import KeepCase from "@/components/KeepCase";
 import type { AiPageContent } from "@/lib/ai-pages/types";
 import Rich from "./Rich";
 
@@ -57,7 +58,7 @@ export default function AiProcess({ content }: { content: AiPageContent["process
                 </span>
                 <span className="aip-connector" aria-hidden="true" />
                 <div className="aip-label">
-                  <h3>{step.title}</h3>
+                  <h3><KeepCase text={step.title} /></h3>
                   <p>{step.text}</p>
                 </div>
               </li>

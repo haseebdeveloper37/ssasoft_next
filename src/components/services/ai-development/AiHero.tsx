@@ -59,7 +59,8 @@ function cardIcon(icon: HeroIconKey | LucideIcon) {
   return <Icon size={53} strokeWidth={1.5} color="white" aria-hidden="true" />;
 }
 
-export default function AiHero({ content }: { content: AiPageContent["hero"] }) {
+/** `icons`: the live site's icon for each card, by card label (see live-icons.ts); cards without one keep their built-in icon. */
+export default function AiHero({ content, icons }: { content: AiPageContent["hero"]; icons?: Record<string, string> }) {
   return (
     <section className="ai-hero" aria-labelledby="ai-hero-heading">
       <Image className="ai-hero-bg" src="/images/ai-hero-robot.png" alt="" fill sizes="100vw" priority />
@@ -82,7 +83,11 @@ export default function AiHero({ content }: { content: AiPageContent["hero"] }) 
         <ul className="ai-hero-cards">
           {content.cards.map((card) => (
             <li key={card.label} className="ai-hero-card">
-              {cardIcon(card.icon)}
+              {icons?.[card.label] ? (
+                <img className="ai-hero-ico" src={icons[card.label]} alt="" width={35} height={35} />
+              ) : (
+                cardIcon(card.icon)
+              )}
               <span>{card.label}</span>
             </li>
           ))}

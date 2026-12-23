@@ -64,7 +64,7 @@ export default function ServicesV2() {
                 <h3>{title}</h3>
                 <p>{text}</p>
                 <span className="hv2-service-arrow" aria-hidden="true">
-                  <ArrowRight size={14} strokeWidth={2.4} />
+                  <ArrowRight size={18} strokeWidth={2.6} />
                 </span>
               </Link>
             </li>

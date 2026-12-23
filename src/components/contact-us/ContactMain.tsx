@@ -1,5 +1,6 @@
 import ContactForm from "./ContactForm";
 import SendArrow from "./SendArrow";
+import { SHOW_WHATSAPP_AND_BOOKING } from "./flags";
 
 const EMAIL = "contactus@ssasoft.com";
 // TODO: set the WhatsApp link (e.g. "https://wa.me/1XXXXXXXXXX") — the WordPress page has no number yet.
@@ -51,6 +52,7 @@ export default function ContactMain() {
               </div>
             </div>
 
+            {SHOW_WHATSAPP_AND_BOOKING && (<>
             <div className="cu-card">
               <svg className="cu-wa-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 2.5a9.4 9.4 0 0 0-8 14.3L2.6 21.4l4.7-1.3A9.4 9.4 0 1 0 12 2.5Z" stroke="#6EAC54" strokeWidth="1.8" strokeLinejoin="round" />
@@ -75,6 +77,7 @@ export default function ContactMain() {
                 Request a free call <SendArrow />
               </a>
             </div>
+            </>)}
           </aside>
         </div>
       </div>

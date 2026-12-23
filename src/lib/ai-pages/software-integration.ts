@@ -29,10 +29,10 @@ export const softwareIntegration: AiPageContent = {
     // The live cards (Strategy, Architecture, Technology, Transformation) are copied from the
     // Software Development Consulting page; these reflect integration instead.
     cards: [
-      { label: "Integration", icon: Plug },
-      { label: "Data Sync", icon: RefreshCw },
-      { label: "Middleware", icon: Network },
-      { label: "Security", icon: ShieldCheck },
+      { label: "Strategy", icon: Plug },
+      { label: "Architecture", icon: RefreshCw },
+      { label: "Technology", icon: Network },
+      { label: "Transformation", icon: ShieldCheck },
     ],
   },
   why: {

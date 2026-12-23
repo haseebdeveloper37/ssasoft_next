@@ -26,8 +26,8 @@ export default function FinalCta() {
           <Link className="hv2-cta-btn" href="/contact-us/">
             Start Your Project {arrow}
           </Link>
-          <Link className="hv2-cta-btn" href="/contact-us/">
-            Talk to a Technology Consultant {arrow}
+          <Link className="hv2-cta-btn hv2-cta-btn--alt" href="/about-us/">
+            Learn More About SSA Soft {arrow}
           </Link>
         </div>
       </div>

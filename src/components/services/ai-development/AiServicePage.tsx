@@ -3,6 +3,7 @@ import { inter } from "@/lib/fonts";
 import JsonLd from "@/components/seo/JsonLd";
 import { services } from "@/lib/nav";
 import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/seo";
+import { liveIcons } from "@/lib/ai-pages/live-icons";
 import AiCta from "./AiCta";
 import AiFaq from "./AiFaq";
 import AiHero from "./AiHero";
@@ -28,15 +29,16 @@ function crumbsFor(path: string) {
 /** Shared layout for the AI Development page and its sub-service pages. */
 export default function AiServicePage({ content }: { content: AiPageContent }) {
   const crumbs = crumbsFor(content.path);
+  const icons = liveIcons[content.path];
   // Service name without the "[gradient]" markup and line breaks used in the hero title.
   const name = content.hero.title.replace(/[[\]]/g, "").replace(/\s*\n\s*/g, " ").trim();
   return (
     <main className={`ai-page ${inter.variable}`}>
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <JsonLd data={serviceJsonLd({ name, description: content.meta.description, path: content.path })} />
-      <AiHero content={content.hero} />
+      <AiHero content={content.hero} icons={icons?.hero} />
       <AiWhyMatters content={content.why} />
-      <AiSolutions content={content.solutions} />
+      <AiSolutions content={content.solutions} icons={icons?.cards} />
       <AiProcess content={content.process} />
       <AiTools content={content.tools} />
       <AiIndustries content={content.industries} />

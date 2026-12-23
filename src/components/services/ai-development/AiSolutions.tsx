@@ -1,9 +1,14 @@
 import Link from "next/link";
+import KeepCase from "@/components/KeepCase";
 import { ArrowRight } from "lucide-react";
 import type { AiPageContent } from "@/lib/ai-pages/types";
 import Rich from "./Rich";
 
-export default function AiSolutions({ content }: { content: AiPageContent["solutions"] }) {
+/**
+ * `icons`: the live site's icon for each card, by card title (see live-icons.ts); cards without one keep their Lucide icon.
+ * Cards without their own link point to "#", as on the live site, so the arrow shows on hover.
+ */
+export default function AiSolutions({ content, icons }: { content: AiPageContent["solutions"]; icons?: Record<string, string> }) {
   return (
     <section className="ai-solutions" aria-labelledby="ai-solutions-heading">
       <div className="ai-container">
@@ -19,24 +24,24 @@ export default function AiSolutions({ content }: { content: AiPageContent["solut
             const body = (
               <>
                 <span className="ai-solution-icon" aria-hidden="true">
-                  <Icon size={24} strokeWidth={1.8} />
+                  {icons?.[title] ? (
+                    <img src={icons[title]} alt="" width={28} height={28} />
+                  ) : (
+                    <Icon size={24} strokeWidth={1.8} />
+                  )}
                 </span>
-                <h3>{title}</h3>
+                <h3><KeepCase text={title} /></h3>
                 <p>{text}</p>
               </>
             );
             return (
               <li key={title}>
-                {href ? (
-                  <Link className="ai-solution" href={href}>
-                    {body}
-                    <span className="ai-solution-arrow" aria-hidden="true">
-                      <ArrowRight size={14} strokeWidth={2.4} />
-                    </span>
-                  </Link>
-                ) : (
-                  <div className="ai-solution">{body}</div>
-                )}
+                <Link className="ai-solution" href={href ?? "#"}>
+                  {body}
+                  <span className="ai-solution-arrow" aria-hidden="true">
+                    <ArrowRight size={15} strokeWidth={2.6} />
+                  </span>
+                </Link>
               </li>
             );
           })}

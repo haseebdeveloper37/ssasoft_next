@@ -1,4 +1,5 @@
 import Image from "next/image";
+import KeepCase from "@/components/KeepCase";
 import { ArrowRight } from "lucide-react";
 import type { AiPageContent } from "@/lib/ai-pages/types";
 import Rich from "./Rich";
@@ -31,7 +32,7 @@ export default function AiIndustries({ content }: { content: AiPageContent["indu
               <>
                 <Image className="ai-industry-img" src={item.image} alt={`${item.title} industry`} width={135} height={180} sizes="135px" />
                 <div className="ai-industry-copy">
-                  <h3>{item.title}</h3>
+                  <h3><KeepCase text={item.title} /></h3>
                   <p>{item.text}</p>
                 </div>
                 <span className="ai-industry-arrow" aria-hidden="true">

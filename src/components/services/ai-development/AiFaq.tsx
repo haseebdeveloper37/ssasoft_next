@@ -1,4 +1,5 @@
 import JsonLd from "@/components/seo/JsonLd";
+import KeepCase from "@/components/KeepCase";
 import type { AiPageContent } from "@/lib/ai-pages/types";
 
 export default function AiFaq({ content }: { content: AiPageContent["faq"] }) {
@@ -16,7 +17,7 @@ export default function AiFaq({ content }: { content: AiPageContent["faq"] }) {
     <section className="ai-faq" aria-labelledby="ai-faq-heading">
       <div className="ai-container">
         <h2 id="ai-faq-heading" className="ai-title">
-          {content.title}
+          <KeepCase text={content.title} />
         </h2>
         <div className="ai-faq-list">
           {content.items.map(({ q, a }) => (

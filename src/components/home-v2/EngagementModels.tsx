@@ -44,8 +44,8 @@ export default function EngagementModels() {
         </div>
 
         <ul className="hv2-engage-grid">
-          {models.map((m, i) => (
-            <li key={m.title.join(" ")} className={"hv2-engage-card" + (i === 0 ? " is-featured" : "")}>
+          {models.map((m) => (
+            <li key={m.title.join(" ")} className="hv2-engage-card">
               <svg className="hv2-engage-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
                 <rect width="48" height="48" rx="10" fill="#E8EDFB" />
                 <g stroke="#155DFC" strokeWidth="1.98" strokeLinecap="round" strokeLinejoin="round">

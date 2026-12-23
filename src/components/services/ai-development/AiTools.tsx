@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import KeepCase from "@/components/KeepCase";
 import type { AiPageContent } from "@/lib/ai-pages/types";
 import Rich from "./Rich";
 
@@ -21,7 +22,7 @@ export default function AiTools({ content }: { content: AiPageContent["tools"] }
               className={`ai-tools-card${cols === 2 ? " is-wide" : cols > 2 ? " is-full" : ""}`}
               style={{ "--cols": cols } as CSSProperties}
             >
-              <h3>{title}</h3>
+              <h3><KeepCase text={title} /></h3>
               <ul>
                 {items.map((item) => (
                   <li key={item}>{item}</li>

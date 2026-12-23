@@ -22,6 +22,15 @@ function Arrow() {
   );
 }
 
+/** Right arrow for the hero buttons, as on the live case studies page (the form's submit keeps the diagonal arrow). */
+function RightArrow() {
+  return (
+    <svg className="csa-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
 /** Archive hero with the same free-consultation form as the home page (styles: .hv2-* in globals.css). */
 export default function CaseStudiesHero() {
   const { status, notice, handleSubmit, onFocus, sending, errors, errorId, field } = useContactForm("case-studies");
@@ -39,8 +48,8 @@ export default function CaseStudiesHero() {
             challenges with custom software, AI, mobile apps and web platforms.
           </p>
           <div className="hv2-hero-actions">
-            <Link className="hv2-btn hv2-btn-primary" href="/services/">Explore Our Services <Arrow /></Link>
-            <Link className="hv2-btn hv2-btn-ghost" href="/about-us/">About SSA Soft <Arrow /></Link>
+            <Link className="hv2-btn hv2-btn-primary" href="/services/">Explore Our Services <RightArrow /></Link>
+            <Link className="hv2-btn hv2-btn-ghost" href="/about-us/">About SSA Soft <RightArrow /></Link>
           </div>
         </div>
 

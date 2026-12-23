@@ -184,6 +184,8 @@
 .cs-solution .cs-map-row > * { min-width: 0; }
 .cs-solution .cs-map-row > :first-child { padding-right: 24px; }
 .cs-solution .cs-map-head { padding: 0 0 28px; color: rgba(225, 230, 255, .92); font: 600 18px/1.3 var(--f-head); }
+/* Column labels capitalise every word, like the headings site-wide and the live site ("Business Challenge"). */
+.cs-map-head [role="columnheader"] { text-transform: capitalize; }
 .cs-solution .cs-map-challenge { align-items: baseline; gap: 14px; color: #fff; font: 400 16px/1.4 var(--cs-font); }
 .cs-solution .cs-map-challenge .cs-num { flex: none; color: #ff9b7d; font: 600 11px/1 var(--cs-font); }
 .cs-solution .cs-map h3 { margin: 0 0 14px; color: #fff; font: 600 16px/1.4 var(--f-head); }
@@ -283,10 +285,45 @@
 /* Archive hero: home-page .hv2-* layout with its own type scale */
 .csa-hero .cs-eyebrow { gap: 16px; margin-bottom: 22px; color: #8fd3ff; font: 500 16px/1.2 var(--f-head); letter-spacing: .14em; }
 .csa-hero .cs-eyebrow::before { width: 34px; height: 1.5px; opacity: 1; }
-.csa-hero .hv2-hero-copy h1 { font: 600 56px/1.2 var(--f-head); letter-spacing: -.01em; }
-.csa-hero .hv2-hero-copy h1 span { color: #7fd8ff; font-weight: 600; }
+/* Live site's hero (case-studies-archive.css): flat blue with a top-right glow, a faint grid fading to the right,
+   a heavy two-tone title and pill buttons with a right arrow. Responsive steps follow the live breakpoints. */
+.hv2-hero.csa-hero { padding: 85px 0 90px; background: #2d3cae; }
+.csa-hero::before, .csa-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.csa-hero::before { background: radial-gradient(circle at 85% 10%, rgba(127, 216, 255, .22), transparent 40%), radial-gradient(circle at 0 100%, rgba(20, 20, 90, .45), transparent 50%); }
+.csa-hero::after {
+  background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 70%); mask-image: linear-gradient(90deg, #000, transparent 70%);
+}
+.csa-hero .hv2-hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; }
+.csa-hero .hv2-hero-copy h1 { font: 700 clamp(36px, 4.6vw, 56px)/1.1 var(--f-head); letter-spacing: -.02em; overflow-wrap: break-word; }
+.csa-hero .hv2-hero-copy h1 span { color: #7fd0ff; font-weight: 700; }
 .csa-hero .hv2-hero-text { max-width: 780px; margin-top: 28px; font: 400 18px/1.9 var(--cs-font); }
-.csa-hero .hv2-hero-actions { margin-top: 32px; gap: 20px; }
+.csa-hero .hv2-hero-actions { margin-top: 36px; gap: 16px; }
+.csa-hero .hv2-btn { gap: 10px; padding: 15px 30px; border-radius: 999px; font: 700 16px/1.2 var(--f-menu); transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+.csa-hero .hv2-btn-primary { background: linear-gradient(90deg, #ff4d2e, #ff6a3d); box-shadow: 0 10px 24px rgba(255, 77, 46, .35); }
+.csa-hero .hv2-btn-ghost { border: 1px solid rgba(255, 255, 255, .45); }
+.csa-hero .hv2-btn-ghost:hover { background: rgba(255, 255, 255, .1); transform: none; }
+.csa-arrow { flex: none; transition: transform .2s ease; }
+.csa-hero .hv2-btn:hover .csa-arrow { transform: translateX(3px); }
+@media (min-width: 1600px) { .csa-hero .hv2-hero-copy h1 { font-size: 60px; } }
+@media (max-width: 1200px) { .csa-hero .hv2-hero-grid { gap: 40px; } }
+@media (max-width: 1024px) { .hv2-hero.csa-hero { padding: 65px 0 70px; } .csa-hero .hv2-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; } }
+@media (max-width: 767px) {
+  .hv2-hero.csa-hero { padding: 50px 0 60px; }
+  .csa-hero .hv2-hero-copy h1 { font-size: 38px; }
+  .csa-hero .hv2-btn { padding: 14px 24px; font-size: 15px; }
+}
+/* The home hero stacks its buttons at 600px; the live case studies hero keeps them side by side until 480px. */
+@media (max-width: 600px) { .csa-hero .hv2-hero-actions { flex-direction: row; align-items: center; } }
+@media (max-width: 480px) {
+  .hv2-hero.csa-hero { padding: 40px 0 52px; }
+  .csa-hero .hv2-hero-copy h1 { font-size: 31px; letter-spacing: -.01em; }
+  .csa-hero .hv2-hero-actions { flex-direction: column; align-items: stretch; }
+  .csa-hero .hv2-btn { justify-content: center; }
+}
+@media (hover: none) { .csa-hero .hv2-btn-primary:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .csa-hero .hv2-btn, .csa-arrow { transition: none; } .csa-hero .hv2-btn:hover, .csa-hero .hv2-btn:hover .csa-arrow { transform: none; } }
 .csa-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
 .csa-filters button { padding: 12px 24px; border: 1px solid var(--cs-line); border-radius: 999px; background: #fff; color: var(--cs-ink); font: 500 15px var(--f-head); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
 .csa-filters button:hover { border-color: var(--cs-indigo); }
@@ -315,7 +352,6 @@
   .cs-cards .cs-card:last-child:nth-child(3n + 1) { grid-column: auto; }
   .cs-cards .cs-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .csa-card-media { min-height: 0; }
-  .csa-hero .hv2-hero-copy h1 { font-size: clamp(34px, 6vw, 48px); }
   .cs-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cs-overview .cs-split { grid-template-columns: minmax(0, 1fr); }
   .cs-cta--single .cs-cta-grid { grid-template-columns: minmax(0, 1fr); }

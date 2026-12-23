@@ -59,8 +59,8 @@ export default function IndustriesV2() {
         </div>
 
         <ul className="hv2-industries-grid">
-          {industries.map((ind, i) => (
-            <li key={ind.name} className={"hv2-industry" + (i === 0 ? " is-featured" : "")}>
+          {industries.map((ind) => (
+            <li key={ind.name} className="hv2-industry">
               <span className="hv2-industry-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   {ind.paths.map((d) => (

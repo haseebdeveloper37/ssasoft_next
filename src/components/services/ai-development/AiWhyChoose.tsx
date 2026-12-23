@@ -1,4 +1,5 @@
 import Image from "next/image";
+import KeepCase from "@/components/KeepCase";
 import type { AiPageContent } from "@/lib/ai-pages/types";
 import Rich from "./Rich";
 
@@ -9,7 +10,7 @@ function Column({ items, side }: { items: Reason[]; side: "left" | "right" }) {
     <ul className={`ai-choose-col ai-choose-col--${side}`}>
       {items.map((item) => (
         <li key={item.title} className="ai-choose-card">
-          <h3>{item.title}</h3>
+          <h3><KeepCase text={item.title} /></h3>
           <p>{item.text}</p>
         </li>
       ))}

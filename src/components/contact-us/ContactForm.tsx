@@ -16,7 +16,9 @@ const services = [
 ];
 
 export default function ContactForm() {
-  const { status, notice, handleSubmit, onFocus, sending, errors, errorId, field } = useContactForm("contact-page");
+  const { status, notice, handleSubmit, onFocus, sending, errors, errorId, field } = useContactForm("contact-page", {
+    invalidNotice: "One or more fields have an error. Please check and try again.",
+  });
 
   return (
     <form className="cu-form" onSubmit={handleSubmit} onFocus={onFocus} aria-label="Contact form" aria-busy={sending} noValidate>

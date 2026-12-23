@@ -20,8 +20,8 @@ const industry = (file: string) => `/images/ai-industries/${file}`;
  * Content note: on the live page, everything after the first technology group is copied from the
  * Software Development Consulting page (industries, Why Choose, CTA and FAQ all describe consulting).
  * Hero, Why, Services, Process and the "Android Development" technology group are the live Android copy.
- * The industries texts, Why Choose, CTA and FAQ below are DRAFTS adapted from the iOS App Development
- * page for Android, and need review before they replace the live copy.
+ * The industries texts, Why Choose and CTA below are DRAFTS adapted from the iOS App Development
+ * page for Android, and need review before they replace the live copy. The FAQ is the approved copy.
  */
 export const androidAppDevelopment: AiPageContent = {
   path: "/services/mobile-app-development/android-app-development/",
@@ -268,28 +268,28 @@ export const androidAppDevelopment: AiPageContent = {
     title: "Frequently Asked Questions",
     items: [
       {
-        q: "Should we build a native Android application or use a cross-platform framework?",
-        a: "Native Android development may be more appropriate when the product requires platform-specific performance, advanced device capabilities or a highly tailored Android experience. Cross-platform development may be suitable when shared development across Android and iOS is a higher priority. The decision depends on functionality, users, budget and long-term plans.",
+        q: "What information is required to estimate an Android app?",
+        a: "A reliable estimate normally requires the app’s purpose, target users, required features, device support, backend functionality, integrations, design requirements, security needs and expected release scope.",
       },
       {
-        q: "Can SSA Soft build apps for Android phones, tablets and foldables?",
-        a: "Yes. The interface and functionality can be planned for phones, tablets, foldables or a combination, depending on the target users, workflows, screen requirements and supported devices.",
+        q: "Should an Android application be developed with Kotlin or Java?",
+        a: "Kotlin is widely used for modern Android development, while Java may remain appropriate for existing applications or particular technical environments. The decision depends on the current codebase, project requirements, team capabilities and long-term maintenance plan.",
       },
       {
-        q: "Can you improve an Android app developed by another company?",
-        a: "Yes. We first assess the existing codebase, architecture, dependencies, interfaces, integrations, performance and known issues before recommending modernization or continued development.",
+        q: "Can SSA Soft improve an Android app developed by another company?",
+        a: "Yes. We first assess the existing codebase, architecture, dependencies, integrations, performance, documentation and known issues before recommending modernization or continued development.",
       },
       {
-        q: "Can an Android application connect with our existing software?",
-        a: "Yes. SSA Soft can connect Android applications with APIs, databases, cloud platforms, payment systems, CRM software and other internal or third-party services.",
+        q: "How do you support different Android devices and screen sizes?",
+        a: "We define supported devices and Android versions, design adaptive interfaces and test relevant screen sizes, orientations and hardware environments according to the target user base.",
       },
       {
-        q: "Do you support Google Play submission?",
-        a: "Yes. Our services can include testing, release-build preparation, store configuration and support during the Google Play submission and review process.",
+        q: "Can an Android app connect with our existing software?",
+        a: "Yes. SSA Soft can connect Android applications with APIs, databases, payment services, CRM platforms, cloud systems and other internal or third-party software after reviewing their technical requirements.",
       },
       {
-        q: "What happens after the Android application is launched?",
-        a: "Post-launch work may include bug resolution, performance monitoring, Android compatibility updates, security improvements, user-feedback analysis and planned feature releases.",
+        q: "Do you support Google Play deployment and post-launch updates?",
+        a: "Yes. Our services can include release preparation, Google Play submission support, technical issue resolution, dependency updates, performance improvements and planned feature releases.",
       },
     ],
   },

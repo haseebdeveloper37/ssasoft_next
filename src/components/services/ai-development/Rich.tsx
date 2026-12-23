@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import KeepCase from "@/components/KeepCase";
 import type { RichText } from "@/lib/ai-pages/types";
 
 /** Renders RichText: [words] -> gradient span, **words** -> <strong>, \n -> <br />. */
@@ -16,13 +17,13 @@ export default function Rich({ text }: { text: RichText }) {
                 .map((line, j) => (
                   <Fragment key={j}>
                     {j > 0 && <br />}
-                    {line}
+                    <KeepCase text={line} />
                   </Fragment>
                 ))}
             </span>
           );
-        if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
-        return <Fragment key={i}>{part}</Fragment>;
+        if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}><KeepCase text={part.slice(2, -2)} /></strong>;
+        return <KeepCase key={i} text={part} />;
       })}
     </>
   );
