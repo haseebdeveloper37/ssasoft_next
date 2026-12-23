@@ -33,7 +33,9 @@ function RightArrow() {
 
 /** Archive hero with the same free-consultation form as the home page (styles: .hv2-* in globals.css). */
 export default function CaseStudiesHero() {
-  const { status, notice, handleSubmit, onFocus, sending, errors, errorId, field } = useContactForm("case-studies");
+  const { status, notice, handleSubmit, onFocus, sending, errors, errorId, field } = useContactForm("case-studies", {
+    invalidNotice: "One or more fields have an error. Please check and try again.",
+  });
 
   return (
     <section className="hv2-hero csa-hero" aria-labelledby="csa-heading">
@@ -56,7 +58,7 @@ export default function CaseStudiesHero() {
         <div className="hv2-consult" id="cs-consultation">
           <h2>Get a free consultation</h2>
           <p className="hv2-consult-sub">Tell us about your project and our team will get back to you.</p>
-          <form className="hv2-form" onSubmit={handleSubmit} onFocus={onFocus} aria-busy={sending} noValidate>
+          <form className="hv2-form hv2-form--summary" onSubmit={handleSubmit} onFocus={onFocus} aria-busy={sending} noValidate>
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="form-hp" />
             <label>
               Full name

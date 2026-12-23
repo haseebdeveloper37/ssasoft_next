@@ -1012,3 +1012,8 @@ body:has(.grecaptcha-badge) .back-to-top{bottom:90px}
 @media(prefers-reduced-motion:reduce){.hdr.hdr--pinned{animation:none}}
 /* Service page FAQs: 18px questions and 17px answers at every screen size. */
 .ai-page .ai-faq-item summary{font-size:18px}.ai-page .ai-faq-item p{font-size:17px}
+/* Poppins for every text and heading on all public pages. The admin dashboard and code blocks keep their own fonts. */
+body:not(:has(.adm)),body:not(:has(.adm)) :is(*,*::before,*::after):not(:is(code,pre,kbd,samp,code *,pre *)){font-family:var(--font-heading),Poppins,sans-serif!important}
+/* Homepage consultation form: field messages stay for screen readers only; one summary box shows under the button, as on the Contact page. */
+.hv2-form--summary .form-field-error{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.hv2-form--summary .hv2-form-notice.form-notice--error{padding:10px 12px;border:2px solid #ffb900;border-radius:6px;background:red;color:#fff;font-size:12px;line-height:1.5}

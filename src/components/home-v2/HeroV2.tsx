@@ -27,7 +27,9 @@ function Arrow() {
 }
 
 export default function HeroV2() {
-  const { status, notice, handleSubmit, onFocus, sending, errors, errorId, field } = useContactForm("home-hero");
+  const { status, notice, handleSubmit, onFocus, sending, errors, errorId, field } = useContactForm("home-hero", {
+    invalidNotice: "One or more fields have an error. Please check and try again.",
+  });
 
   return (
     <section className="hv2-hero" aria-labelledby="hv2-hero-heading">
@@ -64,7 +66,7 @@ export default function HeroV2() {
         <div className="hv2-consult">
           <p className="hv2-consult-title">Get a free consultation</p>
           <p className="hv2-consult-sub">Your next chapter starts with a conversation.</p>
-          <form className="hv2-form" onSubmit={handleSubmit} onFocus={onFocus} aria-busy={sending} noValidate>
+          <form className="hv2-form hv2-form--summary" onSubmit={handleSubmit} onFocus={onFocus} aria-busy={sending} noValidate>
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="form-hp" />
             <label>
               Full name
