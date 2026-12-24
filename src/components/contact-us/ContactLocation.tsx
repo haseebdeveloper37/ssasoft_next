@@ -28,7 +28,8 @@ export default function ContactLocation() {
           <iframe
             src={MAP_EMBED_URL}
             title="SSA Soft office location map"
-            loading="lazy"
+            width="100%"
+            height="100%"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
           />
