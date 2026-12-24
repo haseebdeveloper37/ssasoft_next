@@ -13,7 +13,7 @@ export default function FinalCta() {
         <div className="hv2-cta-copy">
           <span className="hv2-kicker">Let&rsquo;s build what&rsquo;s next</span>
           <h2 id="hv2-cta-heading">
-            Ready to Build, Modernize, or <br className="hv2-br-desktop" />
+            Ready to Build, Modernize, <span className="keep-case">or</span> <br className="hv2-br-desktop" />
             Scale Your Digital Systems?
           </h2>
           <p>
