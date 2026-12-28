@@ -20,6 +20,8 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(Math.max(currentCat, 0));
   const [mobile, setMobile] = useState(false);
+  // Category expanded in the mobile menu (-1: none). Each time the menu opens it starts on the current page's category.
+  const [mobileCat, setMobileCat] = useState(currentCat);
   const pinsOnScroll = !fullWidth && PINNED_HEADER_ROUTES.some((r) => current.startsWith(r));
   const [pinned, setPinned] = useState(false);
   useEffect(() => {
@@ -63,7 +65,10 @@ export default function Header() {
             aria-current={isPage("/blog/") ? "page" : undefined}>Blog</Link>
         </nav>
         <Link href="/contact-us/" className="btn-contact">Contact Us <ArrowRight size={18} /></Link>
-        <button className="hdr-burger" aria-label="Menu" onClick={() => setMobile(!mobile)}>{mobile ? <X /> : <Menu />}</button>
+        <button className="hdr-burger" aria-label="Menu" aria-expanded={mobile} onClick={() => {
+          if (!mobile) setMobileCat(currentCat);
+          setMobile(!mobile);
+        }}>{mobile ? <X /> : <Menu />}</button>
       </div>
       {open && (
         <div className="mega" onMouseEnter={() => setOpen(true)}>
@@ -106,18 +111,38 @@ export default function Header() {
         </div>
       )}
       {mobile && (
-        <div className="mob">
-          <Link href="/services/" className={cls("", [isPage("/services/"), "is-current"])} onClick={() => setMobile(false)}>All Services</Link>
-          {services.map((c, i) => (<details key={c.href} open={i === currentCat || undefined}>
-            <summary className={cls("", [i === currentCat, "is-current"])}>{c.label}</summary>
-            {c.items.map((it) => <Link key={it.href} href={it.href} className={cls("", [isPage(it.href), "is-current"])}
-              aria-current={isPage(it.href) ? "page" : undefined} onClick={() => setMobile(false)}>{it.label}</Link>)}</details>))}
-          <Link href="/about-us/" className={cls("", [inSection("/about-us/"), "is-current"])} onClick={() => setMobile(false)}>About Us</Link>
-          <Link href="/case-studies/" className={cls("", [inSection("/case-studies/"), "is-current"])} onClick={() => setMobile(false)}>Case Studies</Link>
-          <Link href="/careers/" className={cls("", [inSection("/careers/"), "is-current"])} onClick={() => setMobile(false)}>Careers</Link>
-          <Link href="/blog/" className={cls("", [inSection("/blog/"), "is-current"])} onClick={() => setMobile(false)}>Blog</Link>
-          <Link href="/contact-us/" className={cls("", [inSection("/contact-us/"), "is-current"])} onClick={() => setMobile(false)}>Contact Us</Link>
-        </div>
+        <nav className="mob" aria-label="Mobile">
+          <Link href="/services/" className={cls("mob-link", [isPage("/services/"), "is-current"])} onClick={() => setMobile(false)}>All Services</Link>
+          {/* Accordion: one category open at a time. Closed panels are inert, so their links can't be tabbed to. */}
+          {services.map((c, i) => {
+            const expanded = mobileCat === i;
+            return (
+              <div key={c.href} className={cls("mob-group", [expanded, "is-open"])}>
+                <button type="button" className={cls("mob-link mob-toggle", [i === currentCat, "is-current"])}
+                  aria-expanded={expanded} aria-controls={`mob-cat-${i}`} onClick={() => setMobileCat(expanded ? -1 : i)}>
+                  {c.label}
+                  <ChevronDown className="mob-chevron" size={18} strokeWidth={2.2} aria-hidden="true" />
+                </button>
+                <div id={`mob-cat-${i}`} className="mob-panel" inert={!expanded}>
+                  <div className="mob-panel-inner">
+                    <div className="mob-sublist">
+                      {c.items.map((it) => <Link key={it.href} href={it.href} className={cls("mob-sub", [isPage(it.href), "is-current"])}
+                        aria-current={isPage(it.href) ? "page" : undefined} onClick={() => setMobile(false)}>{it.label}</Link>)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          <hr className="mob-sep" />
+          <Link href="/about-us/" className={cls("mob-link", [inSection("/about-us/"), "is-current"])} onClick={() => setMobile(false)}>About Us</Link>
+          <Link href="/case-studies/" className={cls("mob-link", [inSection("/case-studies/"), "is-current"])} onClick={() => setMobile(false)}>Case Studies</Link>
+          <Link href="/careers/" className={cls("mob-link", [inSection("/careers/"), "is-current"])} onClick={() => setMobile(false)}>Careers</Link>
+          <Link href="/blog/" className={cls("mob-link", [inSection("/blog/"), "is-current"])} onClick={() => setMobile(false)}>Blog</Link>
+          <Link href="/contact-us/" className="mob-cta" aria-current={isPage("/contact-us/") ? "page" : undefined} onClick={() => setMobile(false)}>
+            Contact Us <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </nav>
       )}
     </header>
   );

@@ -33,8 +33,26 @@ h1,h2,h3,h4,h5,h6{text-transform:capitalize}
 .mega a.is-current:not(.mega-tab),.mob .is-current{color:var(--blue)}
 .mega hr{border:0;border-top:1px solid #e6e8ef;margin:18px 0 0}
 @media(min-width:1025px) and (max-width:1440px){.mega{grid-template-columns:310px minmax(0,1fr);padding-left:30px}.mega-tab{font-size:14px;gap:14px}.mega-grid a{font-size:15px}.mega-right{padding-left:32px}.mega-grid{column-gap:28px}.mega-grid a{gap:14px}}
-.mob{background:#fff;border-radius:16px;margin-top:10px;padding:16px;display:flex;flex-direction:column;gap:12px;font-family:var(--f-head)}
-.mob details a{display:block;padding:6px 14px;font-size:15px}
+/* Mobile menu (only rendered from the burger button, which shows at 1024px and below). */
+.mob{background:#fff;border-radius:16px;margin-top:10px;padding:10px;display:flex;flex-direction:column;gap:2px;font-family:var(--f-head);max-height:calc(100dvh - 130px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d5dae6 transparent;animation:mob-in .22s ease-out}
+@keyframes mob-in{from{opacity:0;transform:translateY(-6px)}}
+.mob-link{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 14px;border:0;border-radius:12px;background:none;font:500 15px/1.35 var(--f-head);color:#1d2033;text-align:left;cursor:pointer;transition:background-color .2s,color .2s}
+.mob-link:hover,.mob-group.is-open>.mob-toggle{background:#f3f7fb}
+.mob-link:focus-visible,.mob-sub:focus-visible,.mob-cta:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.mob-chevron{flex:none;color:#8a90a6;transition:transform .3s ease,color .2s}
+.mob-group.is-open .mob-chevron{transform:rotate(180deg);color:var(--blue)}
+/* Expands smoothly: the panel's single grid row animates from 0fr to 1fr. */
+.mob-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.mob-group.is-open>.mob-panel{grid-template-rows:1fr}
+.mob-panel-inner{overflow:hidden;min-height:0}
+.mob-sublist{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px 22px;padding-left:12px;border-left:2px solid #e6eaf2;opacity:0;transition:opacity .25s ease}
+.mob-group.is-open .mob-sublist{opacity:1}
+.mob-sub{display:block;padding:9px 12px;border-radius:8px;font:400 14px/1.4 var(--f-head);color:#4b5168;transition:background-color .2s,color .2s}
+.mob-sub:hover{background:#f6f8fb;color:#1d2033}
+.mob .mob-sub.is-current{background:#eef7fc;font-weight:500}
+.mob-sep{border:0;border-top:1px solid #eceef4;margin:6px 14px}
+.mob-cta{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;padding:14px;border-radius:12px;background:linear-gradient(90deg,#ff3b34 0%,#ff6f33 100%);color:#fff;font:600 15px var(--f-head);box-shadow:0 8px 20px rgba(245,57,28,.22)}
+@media(prefers-reduced-motion:reduce){.mob,.mob-panel,.mob-sublist,.mob-chevron{animation:none;transition:none}}
 .ftr{position:relative;isolation:isolate;overflow:hidden;background:#24279b;color:#fff;font-family:var(--f-head)}
 /* Footer: column widths, Nunito body text and spacing measured from the live site (headings stay Poppins). */
 .ftr-grid{display:grid;grid-template-columns:419fr 259fr 374fr 244fr;gap:0 24px;width:min(90%,1600px);margin:0 auto;padding:70px 0 36px}
