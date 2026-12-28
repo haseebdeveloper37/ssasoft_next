@@ -68,16 +68,29 @@ export function pageMetadata({ title, description, path, noIndex }: PageSeo): Me
   };
 }
 
+/** Shared @id values, so every page's structured data points at the same Organization and WebSite. */
+export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+
 /** Organization + WebSite structured data, rendered once in the root layout. */
 export const siteJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
+      "@id": ORGANIZATION_ID,
       name: SITE_NAME,
+      legalName: SITE_NAME,
       url: `${SITE_URL}/`,
-      logo: `${SITE_URL}/images/ssasoft-logo.webp`,
+      logo: {
+        "@type": "ImageObject",
+        "@id": `${SITE_URL}/#logo`,
+        url: `${SITE_URL}/images/ssasoft-logo.webp`,
+        contentUrl: `${SITE_URL}/images/ssasoft-logo.webp`,
+        width: 220,
+        height: 102,
+        caption: SITE_NAME,
+      },
       description:
         "SSA Soft is a digital development company headquartered in the United States, delivering AI, custom software, web, mobile, ecommerce and digital marketing services.",
       email: "contactus@ssasoft.com",
@@ -93,21 +106,21 @@ export const siteJsonLd = {
     },
     {
       "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
+      "@id": WEBSITE_ID,
       name: SITE_NAME,
       url: `${SITE_URL}/`,
-      publisher: { "@id": `${SITE_URL}/#organization` },
+      inLanguage: "en-US",
+      publisher: { "@id": ORGANIZATION_ID },
     },
   ],
 };
 
 type Crumb = { name: string; path: string };
 
-/** BreadcrumbList structured data for a page; crumbs run from the homepage down to the page itself. */
-export function breadcrumbJsonLd(crumbs: Crumb[]) {
+function breadcrumbNode(crumbs: Crumb[], id?: string) {
   return {
-    "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    ...(id ? { "@id": id } : {}),
     itemListElement: crumbs.map((c, i) => ({
       "@type": "ListItem",
       position: i + 1,
@@ -117,16 +130,67 @@ export function breadcrumbJsonLd(crumbs: Crumb[]) {
   };
 }
 
-/** Service structured data, provided by the Organization defined in siteJsonLd. */
-export function serviceJsonLd({ name, description, path }: { name: string; description: string; path: string }) {
+/** BreadcrumbList structured data for a page; crumbs run from the homepage down to the page itself. */
+export function breadcrumbJsonLd(crumbs: Crumb[]) {
+  return { "@context": "https://schema.org", ...breadcrumbNode(crumbs) };
+}
+
+type WebPageSeo = {
+  /** Schema.org page type: AboutPage, ContactPage and CollectionPage are all kinds of WebPage. */
+  type?: "WebPage" | "AboutPage" | "ContactPage" | "CollectionPage";
+  /** Page title, as in the page's metadata ("| SSA Soft" is added when missing). */
+  title: string;
+  description: string;
+  /** Site-relative path with trailing slash, e.g. "/about-us/". */
+  path: string;
+  /** Breadcrumb trail from the homepage down to this page. Leave out on the homepage. */
+  crumbs?: Crumb[];
+  /** Extra nodes for the same graph (e.g. a Service), linked to the page through their own @id. */
+  extra?: object[];
+};
+
+/** @id of a page's WebPage node, for linking other nodes (Service, Article) to the page. */
+export const webPageId = (path: string) => `${SITE_URL}${path}#webpage`;
+
+/**
+ * WebPage (or AboutPage / ContactPage / CollectionPage) structured data for one page, part of the site's
+ * WebSite, with its BreadcrumbList and any extra nodes in the same @graph.
+ */
+export function webPageJsonLd({ type = "WebPage", title, description, path, crumbs, extra = [] }: WebPageSeo) {
+  const url = `${SITE_URL}${path}`;
+  const breadcrumbId = `${url}#breadcrumb`;
   return {
     "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": type,
+        "@id": webPageId(path),
+        url,
+        name: fullTitle(title),
+        description,
+        isPartOf: { "@id": WEBSITE_ID },
+        ...(path === "/" ? { about: { "@id": ORGANIZATION_ID } } : {}),
+        ...(crumbs?.length ? { breadcrumb: { "@id": breadcrumbId } } : {}),
+        inLanguage: "en-US",
+      },
+      ...(crumbs?.length ? [breadcrumbNode(crumbs, breadcrumbId)] : []),
+      ...extra,
+    ],
+  };
+}
+
+/** Service node, provided by the Organization defined in siteJsonLd. Pass it to webPageJsonLd's extra. */
+export function serviceNode({ name, description, path }: { name: string; description: string; path: string }) {
+  return {
     "@type": "Service",
+    "@id": `${SITE_URL}${path}#service`,
     name,
     description,
     url: `${SITE_URL}${path}`,
     serviceType: name,
-    areaServed: "Worldwide",
-    provider: { "@id": `${SITE_URL}/#organization` },
+    // Same as the live WordPress site's Service schema.
+    areaServed: { "@type": "Country", name: "United States" },
+    provider: { "@id": ORGANIZATION_ID },
+    mainEntityOfPage: { "@id": webPageId(path) },
   };
 }

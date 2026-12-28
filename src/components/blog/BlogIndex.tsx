@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
-import { breadcrumbJsonLd } from "@/lib/seo";
+import { webPageJsonLd } from "@/lib/seo";
+import { BLOG_DESCRIPTION, BLOG_TITLE } from "./archives";
 import { BLOG_PATH } from "@/lib/blog";
 import { getActiveCategories, getAllPublicPosts } from "@/lib/blog-data";
 import BlogBrowser, { type BrowserPost } from "./BlogBrowser";
@@ -17,7 +18,15 @@ export default async function BlogIndex() {
 
   return (
     <main className="bi-page">
-      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Blog", path: BLOG_PATH }])} />
+      <JsonLd
+        data={webPageJsonLd({
+          type: "CollectionPage",
+          title: BLOG_TITLE,
+          description: BLOG_DESCRIPTION,
+          path: BLOG_PATH,
+          crumbs: [{ name: "Home", path: "/" }, { name: "Blog", path: BLOG_PATH }],
+        })}
+      />
 
       <section className="bi-hero">
         <div className="bi-hero-art" aria-hidden="true">

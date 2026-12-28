@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { pageMetadata } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
+import { pageMetadata, webPageJsonLd } from "@/lib/seo";
 import { inter } from "@/lib/fonts";
 import CaseStudiesHero from "@/components/case-studies/CaseStudiesHero";
 import CaseStudyGrid from "@/components/case-studies/CaseStudyGrid";
@@ -10,12 +11,14 @@ import { caseStudyPath, getCaseStudyCards } from "@/lib/case-studies/data";
 // Cached and regenerated at most every 5 minutes; saving in the dashboard refreshes it immediately.
 export const revalidate = 300;
 
-export const metadata: Metadata = pageMetadata({
+const SEO = {
   title: "Case Studies",
   description:
     "Real projects, real business solutions: see how SSA Soft builds custom software, AI, mobile apps and web platforms for healthcare, nonprofit, retail and e-commerce organizations.",
   path: "/case-studies/",
-});
+};
+
+export const metadata: Metadata = pageMetadata(SEO);
 
 export default async function CaseStudiesPage() {
   const cards = await getCaseStudyCards();
@@ -30,6 +33,7 @@ export default async function CaseStudiesPage() {
 
   return (
     <main className={`cs-page ${inter.variable}`}>
+      <JsonLd data={webPageJsonLd({ ...SEO, type: "CollectionPage", crumbs: [{ name: "Home", path: "/" }, { name: "Case Studies", path: SEO.path }] })} />
       <CaseStudiesHero />
 
       <section className="cs-section" aria-label="Case studies">

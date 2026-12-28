@@ -8,8 +8,8 @@ import BlogArchive from "./BlogArchive";
 
 // Route files under src/app/blog/ are thin wrappers around these functions.
 
-const BLOG_TITLE = "Blog";
-const BLOG_DESCRIPTION =
+export const BLOG_TITLE = "Blog";
+export const BLOG_DESCRIPTION =
   "Insights from SSA Soft on AI, custom software, web and mobile development, ecommerce and digital marketing.";
 
 /** "2" -> 2; anything else (including "1", which has its own URL) -> 404. */

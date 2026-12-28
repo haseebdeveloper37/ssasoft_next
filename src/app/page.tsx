@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
+import { pageMetadata, webPageJsonLd } from "@/lib/seo";
 import { inter } from "@/lib/fonts";
 import HeroV2 from "@/components/home-v2/HeroV2";
 import TrustedBy from "@/components/home-v2/TrustedBy";
@@ -14,16 +15,19 @@ import WhyChooseV2 from "@/components/home-v2/WhyChooseV2";
 import FinalCta from "@/components/home-v2/FinalCta";
 
 // Matches the Rank Math settings for the WordPress homepage.
-export const metadata: Metadata = pageMetadata({
+const SEO = {
   title: "AI-First Software Development Company | SSA Soft",
   description:
     "SSA Soft is a Software Development Company delivering custom software, AI solutions, web platforms, and mobile apps. Let's discuss your project.",
   path: "/",
-});
+};
+
+export const metadata: Metadata = pageMetadata(SEO);
 
 export default function Home() {
   return (
     <main className={`hv2 ${inter.variable}`}>
+      <JsonLd data={webPageJsonLd({ ...SEO, type: "WebPage" })} />
       <HeroV2 />
       <TrustedBy />
       <AboutV2 />

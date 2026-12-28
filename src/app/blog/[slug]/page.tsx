@@ -104,7 +104,7 @@ export default async function BlogPostPage({ params }: Params) {
     "@context": "https://schema.org",
     "@type": post.seo?.schemaType || "BlogPosting",
     "@id": `${SITE_URL}${path}#article`,
-    mainEntityOfPage: `${SITE_URL}${path}`,
+    mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}${path}` },
     headline: post.title.slice(0, 110),
     description: summarize(post.excerpt, post.contentHtml, 160),
     image: post.featuredImage ? [absolute(post.featuredImage.url)] : [`${SITE_URL}${DEFAULT_OG_IMAGE.url}`],

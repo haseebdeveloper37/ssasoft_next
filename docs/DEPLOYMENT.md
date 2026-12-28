@@ -115,6 +115,15 @@ Email is sent for: contact forms, job-application alerts and candidate confirmat
 
 **Deliverability:** authenticate the sending domain in Brevo. Add the **SPF**, **DKIM** and **DMARC** DNS records Brevo shows for `ssasoft.com`. Without them, mail lands in spam or is rejected. Test sending once the records are live.
 
+### Cookie consent and analytics
+
+Both are **read at build time**: set them before `pnpm build`, and rebuild after changing them.
+
+| Variable | Value | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_COOKIEYES_SCRIPT_URL` | `https://cdn-cookieyes.com/client_data/a3c48ff4cc00db6eea9e4e3fe66b9223/script.js` | CookieYes consent banner. It only appears on `ssasoft.com` (the domain registered in CookieYes), not on `localhost`. Empty = no banner. |
+| `NEXT_PUBLIC_GTM_ID` | `GTM-WKM3R4BC` | Google Tag Manager. GA4 is configured **inside** the container, so there is no separate GA4 setting. Loads with Google Consent Mode v2 defaults (everything denied until the visitor accepts in the banner). Empty = no GTM. |
+
 ### Only for creating the first admin (§7)
 
 `SEED_ADMIN_EMAIL`, `SEED_ADMIN_NAME`, `SEED_ADMIN_PASSWORD`: set them for the one seed command, not permanently.

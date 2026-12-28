@@ -2,7 +2,7 @@ import type { AiPageContent } from "@/lib/ai-pages/types";
 import { inter } from "@/lib/fonts";
 import JsonLd from "@/components/seo/JsonLd";
 import { services } from "@/lib/nav";
-import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/seo";
+import { serviceNode, webPageJsonLd } from "@/lib/seo";
 import { liveIcons } from "@/lib/ai-pages/live-icons";
 import AiCta from "./AiCta";
 import AiFaq from "./AiFaq";
@@ -34,8 +34,15 @@ export default function AiServicePage({ content }: { content: AiPageContent }) {
   const name = content.hero.title.replace(/[[\]]/g, "").replace(/\s*\n\s*/g, " ").trim();
   return (
     <main className={`ai-page ${inter.variable}`}>
-      <JsonLd data={breadcrumbJsonLd(crumbs)} />
-      <JsonLd data={serviceJsonLd({ name, description: content.meta.description, path: content.path })} />
+      <JsonLd
+        data={webPageJsonLd({
+          title: content.meta.title,
+          description: content.meta.description,
+          path: content.path,
+          crumbs,
+          extra: [serviceNode({ name, description: content.meta.description, path: content.path })],
+        })}
+      />
       <AiHero content={content.hero} icons={icons?.hero} />
       <AiWhyMatters content={content.why} />
       <AiSolutions content={content.solutions} icons={icons?.cards} />
