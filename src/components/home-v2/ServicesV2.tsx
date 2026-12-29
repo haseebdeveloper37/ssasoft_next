@@ -19,8 +19,8 @@ import {
 
 type Service = { title: string; text: string; href: string; icon: LucideIcon };
 
-// Services without their own page yet link to the services overview.
-const OVERVIEW = "/services/";
+// Placeholder link for services without a page yet.
+const NO_PAGE = "#";
 
 const services: Service[] = [
   { title: "AI Development", text: "AI tools, assistants, and automation built into your everyday workflows.", href: "/services/ai-development/", icon: Cpu },
@@ -28,14 +28,14 @@ const services: Service[] = [
   { title: "Mobile App Development", text: "Native and cross-platform apps for iOS and Android.", href: "/services/mobile-app-development/", icon: Smartphone },
   { title: "Software Development", text: "Custom software designed around real business requirements.", href: "/services/custom-software-development/", icon: CodeXml },
   { title: "E-commerce Development", text: "Storefronts and commerce platforms built to convert and grow.", href: "/services/ecommerce-development/", icon: ShoppingBag },
-  { title: "Graphic Design", text: "Brand visuals and interfaces with a consistent, professional finish.", href: OVERVIEW, icon: PenTool },
-  { title: "Digital Marketing", text: "SEO, content, and campaigns that bring in qualified demand.", href: OVERVIEW, icon: Megaphone },
-  { title: "IT Consulting", text: "Technical planning and guidance for confident technology decisions.", href: OVERVIEW, icon: MessageSquareMore },
-  { title: "Digital Transformation Consulting", text: "Modernize processes and systems with a clear, staged roadmap.", href: OVERVIEW, icon: RefreshCw },
-  { title: "IT Staff Augmentation", text: "Developers, designers, and specialists who extend your team.", href: OVERVIEW, icon: UserPlus },
-  { title: "Enterprise Platforms Integrations", text: "Connect ERPs, CRMs, and business tools into one flow.", href: "/services/custom-software-development/enterprise-software-development/", icon: Network },
-  { title: "Cloud & DevOps", text: "Cloud infrastructure, CI/CD pipelines, and reliable deployments.", href: OVERVIEW, icon: CloudUpload },
-  { title: "Data & Analytics", text: "Dashboards and analytics that turn data into decisions.", href: OVERVIEW, icon: ChartColumn },
+  { title: "Graphic Design", text: "Brand visuals and interfaces with a consistent, professional finish.", href: NO_PAGE, icon: PenTool },
+  { title: "Digital Marketing", text: "SEO, content, and campaigns that bring in qualified demand.", href: "/services/digital-marketing/", icon: Megaphone },
+  { title: "IT Consulting", text: "Technical planning and guidance for confident technology decisions.", href: "/services/custom-software-development/software-development-consulting/", icon: MessageSquareMore },
+  { title: "Digital Transformation Consulting", text: "Modernize processes and systems with a clear, staged roadmap.", href: "/services/custom-software-development/legacy-application-modernization/", icon: RefreshCw },
+  { title: "IT Staff Augmentation", text: "Developers, designers, and specialists who extend your team.", href: NO_PAGE, icon: UserPlus },
+  { title: "Enterprise Platforms Integrations", text: "Connect ERPs, CRMs, and business tools into one flow.", href: "/services/custom-software-development/software-integration/", icon: Network },
+  { title: "Cloud & DevOps", text: "Cloud infrastructure, CI/CD pipelines, and reliable deployments.", href: "/services/custom-software-development/cloud-native-application-development/", icon: CloudUpload },
+  { title: "Data & Analytics", text: "Dashboards and analytics that turn data into decisions.", href: "/services/ai-development/predictive-analytics/", icon: ChartColumn },
 ];
 
 export default function ServicesV2() {

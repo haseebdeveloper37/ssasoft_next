@@ -67,6 +67,7 @@ export const serviceCards: ServiceCard[] = [
       "Expert guidance to align your technology stack with business goals, reduce IT costs, and remove operational bottlenecks.",
     image: "it-consulting.webp",
     alt: "IT consulting services represented by business professionals discussing technology solutions and digital systems",
+    href: "/services/custom-software-development/software-development-consulting/",
   },
   {
     title: "Digital Transformation Consulting Services",
@@ -74,6 +75,7 @@ export const serviceCards: ServiceCard[] = [
       "Modernize legacy systems and processes with a clear roadmap that turns digital investment into measurable business growth.",
     image: "digital-transformation.webp",
     alt: "Digital transformation consulting services illustrated by connected cloud, automation, and business technology icons",
+    href: "/services/custom-software-development/legacy-application-modernization/",
   },
   {
     title: "IT Staff Augmentation Services",
