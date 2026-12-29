@@ -1,5 +1,4 @@
 import Link from "next/link";
-import CookieSettingsButton from "@/components/layout/CookieSettingsButton";
 
 export const privacySections = [
   { id: "who-we-are", label: "Who we are and what this policy covers" },
@@ -64,7 +63,7 @@ export default function PrivacyContent() {
       <li><strong>Usage data:</strong> pages viewed, time spent on pages, links clicked, the page or site that referred you, and approximate location (city or region, derived from your IP address).</li>
       <li><strong>Consent records:</strong> the cookie choices you make in our cookie banner, so we can respect them on your next visit.</li>
       </ul>
-      <p>Analytics data is collected only after you accept analytics cookies (see <a href="#cookies">Cookies and tracking technologies</a>).</p>
+      <p>Analytics data is collected only after you accept analytics cookies (see Cookies and tracking technologies).</p>
       <h3>Information from other sources</h3>
       <p>We may receive business contact information about you from public sources such as LinkedIn or your company&apos;s website, or from a person who refers you to us. We use it only to communicate with you about a potential business relationship.</p>
       <h2 id="how-we-use"><span className="legal-num">3.</span>How we use your information</h2>
@@ -132,7 +131,7 @@ export default function PrivacyContent() {
       </tr>
       </tbody>
       </table></div>
-      <p>You can change your choices at any time by clicking <CookieSettingsButton className="legal-link">Cookie Settings</CookieSettingsButton> on this page. You can also block or delete cookies in your browser settings, although some parts of the Website may not work properly if you do.</p>
+      <p>You can change your choices at any time by deleting this Website&apos;s cookies in your browser settings; the cookie banner will then appear again on your next visit. You can also block cookies in your browser settings, although some parts of the Website may not work properly if you do.</p>
       <p>Some pages include content from third parties, such as an embedded Google Map on our Contact Us page and links to our LinkedIn and Facebook pages. These providers may collect information about you under their own privacy policies when you load or interact with their content.</p>
       <p><strong>Do Not Track and Global Privacy Control:</strong> our Website does not currently respond to &quot;Do Not Track&quot; browser signals. Where applicable law requires it, we treat a Global Privacy Control (GPC) signal as a valid request to opt out of the sale or sharing of your personal information.</p>
       <h2 id="how-we-share"><span className="legal-num">6.</span>How we share your information</h2>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Cookie, FileText, ShieldCheck, UserRound } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
-import CookieSettingsButton from "@/components/layout/CookieSettingsButton";
 import LegalPage from "@/components/legal/LegalPage";
 import PrivacyContent, { privacySections } from "@/components/legal/PrivacyContent";
 import { pageMetadata, webPageJsonLd } from "@/lib/seo";
@@ -35,7 +34,6 @@ export default function PrivacyPolicyPage() {
         highlights={highlights}
         sections={privacySections}
         contactTitle="Questions about this policy?"
-        contactAction={<CookieSettingsButton className="legal-btn legal-btn--ghost" />}
       >
         <PrivacyContent />
       </LegalPage>

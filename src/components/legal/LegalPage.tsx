@@ -16,8 +16,8 @@ type Props = {
   highlights: { icon: LucideIcon; title: string; text: string }[];
   sections: LegalSection[];
   contactTitle: string;
-  /** Second button in the contact box, next to Contact Us. */
-  contactAction: ReactNode;
+  /** Optional second button in the contact box, next to Contact Us. */
+  contactAction?: ReactNode;
   children: ReactNode;
 };
 

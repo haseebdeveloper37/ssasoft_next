@@ -37,8 +37,7 @@
 .legal-doc li{margin-bottom:8px}
 .legal-doc li::marker{color:var(--legal-blue)}
 .legal-doc strong{color:var(--legal-ink);font-weight:600}
-.legal-doc :is(p,li) a,.legal-link{color:var(--legal-blue);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
-.legal-link{padding:0;border:0;background:none;font:inherit;cursor:pointer}
+.legal-doc :is(p,li) a{color:var(--legal-blue);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .legal-table{margin:18px 0 24px;overflow:hidden;border:1px solid var(--legal-line);border-radius:14px}
 .legal-table table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.6}
 .legal-table th{padding:13px 16px;background:#1c2580;color:#fff;font-weight:600;text-align:left}
