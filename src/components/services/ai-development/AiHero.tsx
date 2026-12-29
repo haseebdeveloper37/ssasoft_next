@@ -66,7 +66,7 @@ export default function AiHero({ content, icons }: { content: AiPageContent["her
       <Image className="ai-hero-bg" src="/images/ai-hero-robot.png" alt="" fill sizes="100vw" priority />
       <div className="ai-container ai-hero-grid">
         <div className="ai-hero-copy">
-          <h1 id="ai-hero-heading" className={content.inlineGradient ? "is-inline" : undefined}>
+          <h1 id="ai-hero-heading" className={content.inlineGradient ? "is-inline" : content.fitTitle ? "is-fit" : undefined}>
             <Rich text={content.title} />
           </h1>
           {content.text.split("\n\n").map((paragraph) => (

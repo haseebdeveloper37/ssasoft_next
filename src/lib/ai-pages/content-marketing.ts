@@ -24,8 +24,8 @@ export const contentMarketing: AiPageContent = {
       "Answer the questions buyers ask before they choose. SSA Soft's content marketing services shape useful articles, guides and web copy. Let's plan your content.",
   },
   hero: {
-    title: "Content Marketing Services for\nSearch, [Social & AI Discovery]",
-    inlineGradient: true,
+    title: "Content Marketing\nServices for Search, [Social & AI Discovery]",
+    fitTitle: true,
     text: "People no longer discover businesses through Google alone. They search, scroll, compare, and increasingly ask AI platforms for answers and recommendations. SSA Soft provides content marketing services that combine audience research, original expertise, search intent, AI-assisted workflows, and multi-channel distribution to create useful content that can be discovered, understood, and trusted across today's digital landscape.",
     cta: { label: "Build My Content Strategy", href: "/contact-us/" },
     cards: [

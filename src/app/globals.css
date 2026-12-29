@@ -793,6 +793,9 @@ body:has(.grecaptcha-badge) .back-to-top{bottom:90px}
 .ai-hero-copy h1{margin:0;color:#fff;font:600 48px/1.15 var(--f-head);letter-spacing:-.01em}
 .ai-hero-copy h1 .gradient-text{display:block}
 .ai-hero-copy h1.is-inline .gradient-text{display:inline}
+@media(max-width:600px){.ai-hero-copy h1.is-fit .gradient-text{display:inline}}
+@media(min-width:601px) and (max-width:640px){.ai-hero-copy h1.is-fit{font-size:7.4vw}}
+@media(min-width:1025px) and (max-width:1279px){.ai-hero-copy h1.is-fit{font-size:3.7vw}}
 .ai-hero-copy p{max-width:520px;margin:26px 0 0;color:#fff;font:400 16px/1.75 var(--ai-text)}
 .ai-hero-copy p+p{margin-top:14px}
 .ai-btn{display:inline-flex;align-items:center;gap:10px;margin-top:36px;padding:15px 22px;border-radius:10px;background:linear-gradient(90deg,#f5391c,#ff6a3d);box-shadow:0 10px 24px rgba(245,57,28,.35);color:#fff;font:600 15px var(--f-head);transition:transform .2s,box-shadow .2s}

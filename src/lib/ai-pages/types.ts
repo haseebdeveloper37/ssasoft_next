@@ -18,6 +18,8 @@ export type AiPageContent = {
     title: RichText;
     /** Keep the [gradient] words inline with the rest of the title (break lines with "\n") instead of on their own line. */
     inlineGradient?: boolean;
+    /** Shrink the title slightly on narrow columns so each of its lines stays on one line (tablet and up). */
+    fitTitle?: boolean;
     /** Separate paragraphs with "\n\n". */
     text: string;
     cta: { label: string; href: string };
