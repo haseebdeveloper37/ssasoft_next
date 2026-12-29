@@ -42,6 +42,6 @@ export const services: Category[] = [
   { label: "Shopify Development Services", href: s("ecommerce-development/shopify-development"), icon: i("shopify-development") }]},
  { label: "Digital Marketing Services", href: s("digital-marketing"), icon: i("digital-marketing"), activeIcon: i("digital-marketing-active"), items: [
   { label: "Content Marketing Services", href: s("digital-marketing/content-marketing"), icon: i("content-marketing") },
-  { label: "SEO Services Built Around Search Intent", href: s("digital-marketing/seo-services"), icon: i("seo-services") },
+  { label: "SEO Services", href: s("digital-marketing/seo-services"), icon: i("seo-services") },
   { label: "Social Media Marketing", href: s("digital-marketing/social-media-marketing"), icon: i("social-media-marketing") }]},
 ];
