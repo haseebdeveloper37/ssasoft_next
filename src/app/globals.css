@@ -69,6 +69,9 @@ h1,h2,h3,h4,h5,h6{text-transform:capitalize}
 .ftr-social svg{display:block;width:24px;height:24px}
 .ftr-social a:last-child{background:#3b5999}
 .ftr-copy{width:100%;margin:0 auto;border-top:1px solid rgba(255,255,255,.3);padding:20px 0px 20px 0px;text-align:center;color:#fff;font-size:14px;font-weight:500}
+.ftr-copy,.ftr-legal{display:flex;flex-wrap:wrap;align-items:center;justify-content:center}
+.ftr-copy{gap:6px 0}.ftr-legal a{padding:0 14px;border-left:1px solid rgba(255,255,255,.4);line-height:1.1}.ftr-copy>span:first-child{padding-right:14px}.ftr-copy a:hover{color:#d5e7ff}
+@media(max-width:600px){.ftr-copy{flex-direction:column;gap:10px}.ftr-copy>span:first-child{padding:0}.ftr-legal a:first-child{border-left:0}}
 /* Back-to-top button (live site style): white circle that slides in from the right once the page is scrolled. */
 .back-to-top{position:fixed;right:-50px;bottom:20px;z-index:99;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#fff;color:#191919;box-shadow:0 3px 10px rgba(0,0,0,.1);cursor:pointer;transition:right .3s ease-in-out,transform .3s ease-in-out,box-shadow .3s ease-in-out}
 .back-to-top.is-visible{right:15px}

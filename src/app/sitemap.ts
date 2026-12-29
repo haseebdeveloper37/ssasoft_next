@@ -25,7 +25,7 @@ import { caseStudyPath, getCaseStudySitemapEntries } from "@/lib/case-studies/da
 export const revalidate = 3600;
 
 // Only pages with real content are listed; placeholder service pages are noindex.
-const staticPages = ["/", "/about-us/", "/services/", "/careers/", "/contact-us/", "/case-studies/"];
+const staticPages = ["/", "/about-us/", "/services/", "/careers/", "/contact-us/", "/case-studies/", "/privacy-policy/", "/terms-of-service/"];
 
 const servicePages = [
   aiDevelopment,

@@ -92,8 +92,14 @@ export default function Footer() {
         </div>
       </div>
       <div className="ftr-copy">
-        © {new Date().getFullYear()} <Link href="/">SSA Soft</Link>. All Rights
-        Reserved.
+        <span>
+          © {new Date().getFullYear()} <Link href="/">SSA Soft</Link>. All Rights
+          Reserved.
+        </span>
+        <span className="ftr-legal">
+          <Link href="/privacy-policy/">Privacy Policy</Link>
+          <Link href="/terms-of-service/">Terms of Service</Link>
+        </span>
       </div>
     </footer>
   );

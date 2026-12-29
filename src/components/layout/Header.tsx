@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { services } from "@/lib/nav";
 // Routes that use the full-width (edge-to-edge) header bar.
-const FULL_WIDTH_ROUTES = ["/", "/about-us", "/contact-us", "/careers", "/blog", "/case-studies"];
+const FULL_WIDTH_ROUTES = ["/", "/about-us", "/contact-us", "/careers", "/blog", "/case-studies", "/privacy-policy", "/terms-of-service"];
 // Sections whose floating header pins to the top as a full-width bar once the page scrolls.
 const PINNED_HEADER_ROUTES = ["/services/"];
 export default function Header() {
