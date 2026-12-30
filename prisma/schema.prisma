@@ -178,19 +178,26 @@ model AuditLog {
 
 /// Public byline. Imported WordPress authors may have no User (userId = null).
 model Author {
-  id            String  @id @default(cuid())
-  userId        String? @unique
-  user          User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
-  name          String
-  slug          String  @unique @db.VarChar(200)
-  bio           String? @db.Text
+  id             String  @id @default(cuid())
+  userId         String? @unique
+  user           User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name           String
+  slug           String  @unique @db.VarChar(200)
+  bio            String? @db.Text
   /// Designation shown in post bylines, e.g. "Content Writer".
-  jobTitle      String? @db.VarChar(150)
-  avatarId      String?
-  avatar        Media?  @relation("AuthorAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
-  wpAuthorId    Int?    @unique
-  posts         Post[]
-  reviewedPosts Post[]  @relation("PostReviewer")
+  jobTitle       String? @db.VarChar(150)
+  /// Author page only. Plain text: `about` has paragraphs split by blank lines; the lists have one item per line.
+  about          String? @db.Text
+  highlights     String? @db.Text
+  expertise      String? @db.Text
+  qualifications String? @db.Text
+  education      String? @db.VarChar(300)
+  linkedinUrl    String? @db.VarChar(300)
+  avatarId       String?
+  avatar         Media?  @relation("AuthorAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
+  wpAuthorId     Int?    @unique
+  posts          Post[]
+  reviewedPosts  Post[]  @relation("PostReviewer")
 
   @@map("authors")
 }

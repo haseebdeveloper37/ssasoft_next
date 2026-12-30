@@ -9,6 +9,8 @@ const nextConfig = {
         destination: "/services/custom-software-development/software-integration/",
         permanent: true,
       },
+      // Author pages moved from /blog/author/ to /author/.
+      { source: "/blog/author/:path+/", destination: "/author/:path+/", permanent: true },
     ];
   },
 };

@@ -28,7 +28,23 @@ export async function authorForUser(tx: Tx, user: { id: string; name?: string | 
 export async function loadPublicProfile(user: { id: string; name: string }) {
   const author = await db.author.findUnique({
     where: { userId: user.id },
-    select: { jobTitle: true, bio: true, avatar: { select: { id: true, url: true } } },
+    select: {
+      slug: true, jobTitle: true, bio: true, about: true, highlights: true, expertise: true, qualifications: true,
+      education: true, linkedinUrl: true, avatar: { select: { id: true, url: true } },
+    },
   });
-  return { userId: user.id, name: user.name, jobTitle: author?.jobTitle ?? "", bio: author?.bio ?? "", avatar: author?.avatar ?? null };
+  return {
+    userId: user.id,
+    name: user.name,
+    slug: author?.slug ?? null,
+    jobTitle: author?.jobTitle ?? "",
+    bio: author?.bio ?? "",
+    about: author?.about ?? "",
+    highlights: author?.highlights ?? "",
+    expertise: author?.expertise ?? "",
+    qualifications: author?.qualifications ?? "",
+    education: author?.education ?? "",
+    linkedinUrl: author?.linkedinUrl ?? "",
+    avatar: author?.avatar ?? null,
+  };
 }

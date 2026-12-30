@@ -245,7 +245,8 @@ pnpm build
 sudo systemctl restart ssasoft
 ```
 
-- **Back up the database before `db:deploy`** when a release contains new migrations (new folders in `prisma/migrations/`).
+- `pnpm build` also runs `prisma generate` and `prisma migrate deploy`, so hosts that only run the build command (e.g. Hostinger) apply new migrations on each deploy.
+- **Back up the database before deploying** when a release contains new migrations (new folders in `prisma/migrations/`).
 - `UPLOAD_DIR` and `RESUME_DIR` live outside the app folder, so files are untouched by updates.
 - Logged-in users stay signed in across restarts, as long as `AUTH_SECRET` doesn't change.
 

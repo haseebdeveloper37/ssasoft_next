@@ -55,7 +55,7 @@ function toCard({ contentHtml, ...post }: Prisma.PostGetPayload<{ select: typeof
   return { ...post, summary: summarize(post.excerpt, contentHtml), readingMinutes: readingMinutes(contentHtml) };
 }
 
-export type PostFilter = { categoryId?: string; tagId?: string; authorId?: string };
+export type PostFilter = { categoryId?: string; tagId?: string; authorId?: string; reviewerId?: string };
 
 /** One page of public posts, newest first. */
 export async function getPostPage(page: number, filter: PostFilter = {}) {
@@ -64,6 +64,8 @@ export async function getPostPage(page: number, filter: PostFilter = {}) {
     ...(filter.categoryId ? { categories: { some: { id: filter.categoryId } } } : {}),
     ...(filter.tagId ? { tags: { some: { id: filter.tagId } } } : {}),
     ...(filter.authorId ? { authorId: filter.authorId } : {}),
+    // Someone who both wrote and reviewed a post is only shown as its author, as on the post page.
+    ...(filter.reviewerId ? { reviewerId: filter.reviewerId, authorId: { not: filter.reviewerId } } : {}),
   });
   const [total, posts] = await Promise.all([
     db.post.count({ where }),
@@ -142,7 +144,13 @@ export const getCategoryBySlug = cache((slug: string) =>
 );
 export const getTagBySlug = cache((slug: string) => db.tag.findUnique({ where: { slug }, select: { id: true, name: true, slug: true } }));
 export const getAuthorBySlug = cache((slug: string) =>
-  db.author.findUnique({ where: { slug }, select: { id: true, name: true, slug: true, bio: true } }),
+  db.author.findUnique({
+    where: { slug },
+    select: {
+      id: true, name: true, slug: true, jobTitle: true, bio: true, about: true, highlights: true, expertise: true,
+      qualifications: true, education: true, linkedinUrl: true, avatar: { select: { url: true } },
+    },
+  }),
 );
 
 /** For the sitemap: indexable public posts and categories that have posts. */

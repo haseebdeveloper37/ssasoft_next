@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { services } from "@/lib/nav";
 // Routes that use the full-width (edge-to-edge) header bar.
-const FULL_WIDTH_ROUTES = ["/", "/about-us", "/contact-us", "/careers", "/blog", "/case-studies", "/privacy-policy", "/terms-of-service"];
+const FULL_WIDTH_ROUTES = ["/", "/about-us", "/contact-us", "/careers", "/blog", "/author", "/case-studies", "/privacy-policy", "/terms-of-service"];
 // Sections whose floating header pins to the top as a full-width bar once the page scrolls.
 const PINNED_HEADER_ROUTES = ["/services/"];
 export default function Header() {
@@ -61,7 +61,7 @@ export default function Header() {
             aria-current={isPage("/case-studies/") ? "page" : undefined}>Case Studies</Link>
           <Link className={cls("hdr-link", [inSection("/careers/"), "on"])} href="/careers/" onMouseEnter={() => setOpen(false)}
             aria-current={isPage("/careers/") ? "page" : undefined}>Careers</Link>
-          <Link className={cls("hdr-link", [inSection("/blog/"), "on"])} href="/blog/" onMouseEnter={() => setOpen(false)}
+          <Link className={cls("hdr-link", [inSection("/blog/") || inSection("/author/"), "on"])} href="/blog/" onMouseEnter={() => setOpen(false)}
             aria-current={isPage("/blog/") ? "page" : undefined}>Blog</Link>
         </nav>
         <Link href="/contact-us/" className="btn-contact">Contact Us <ArrowRight size={18} /></Link>

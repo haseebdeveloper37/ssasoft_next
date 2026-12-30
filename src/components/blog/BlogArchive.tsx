@@ -17,7 +17,7 @@ type Props = {
   emptyText?: string;
 };
 
-/** Shared layout for the blog home and the category, tag and author archives. */
+/** Shared layout for the blog home and the category and tag archives. */
 export default async function BlogArchive({ crumbs, heading, intro, posts, page, totalPages, pageHref, activeCategorySlug, emptyText }: Props) {
   const categories = await getActiveCategories();
   return (

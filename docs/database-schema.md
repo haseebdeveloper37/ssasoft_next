@@ -595,7 +595,12 @@ Relation fields such as `post` and `author` exist only in Prisma, not as columns
 | userId | String | — | | FK → User, **unique** (at most one author profile per user). Set to null if the user is deleted. |
 | name | String | ✔ | | |
 | slug | String | ✔ | VARCHAR(200) | Unique |
-| bio | String | — | TEXT | |
+| bio | String | — | TEXT | Short bio at the top of the author page |
+| jobTitle | String | — | VARCHAR(150) | Designation shown in bylines and on the author page |
+| about | String | — | TEXT | Author page: paragraphs separated by blank lines |
+| highlights, expertise, qualifications | String | — | TEXT | Author page lists, one item per line |
+| education | String | — | VARCHAR(300) | Author page |
+| linkedinUrl | String | — | VARCHAR(300) | Author page |
 | avatarId | String | — | | FK → Media. Set to null if the image is deleted. |
 | wpAuthorId | Int | — | | Unique. WordPress user ID. |
 

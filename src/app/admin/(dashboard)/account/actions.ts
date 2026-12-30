@@ -22,11 +22,14 @@ export async function updateMyName(_prev: AccountState, form: FormData): Promise
     if (current.name === name.data) return { ok: "No changes to save." };
     await db.$transaction([
       db.user.update({ where: { id: me.id }, data: { name: name.data } }),
+      db.author.updateMany({ where: { userId: me.id }, data: { name: name.data } }), // public byline and author page
       db.auditLog.create({
         data: { actorId: me.id, action: "user.update", entityType: "User", entityId: me.id, changes: { name: { from: current.name, to: name.data } } },
       }),
     ]);
     revalidatePath("/admin/", "layout");
+    revalidatePath("/blog/", "layout");
+    revalidatePath("/author/", "layout");
     return { ok: "Name saved." };
   } catch (err) {
     if (err instanceof ForbiddenError) return { error: err.message };

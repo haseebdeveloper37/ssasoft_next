@@ -55,6 +55,7 @@ export async function saveCategory(_prev: CategoryFormState, form: FormData): Pr
   });
   revalidatePath("/admin/categories/");
   revalidatePath("/blog/", "layout");
+  revalidatePath("/author/", "layout");
   if (id) redirect("/admin/categories/");
   return { ok: `Category "${saved.name}" added.` };
 }
@@ -74,4 +75,5 @@ export async function deleteCategory(form: FormData) {
   ]);
   revalidatePath("/admin/categories/");
   revalidatePath("/blog/", "layout");
+  revalidatePath("/author/", "layout");
 }

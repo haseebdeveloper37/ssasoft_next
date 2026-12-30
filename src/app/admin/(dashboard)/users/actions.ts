@@ -170,6 +170,7 @@ export async function updateUser(_prev: UserActionState, form: FormData): Promis
 
     await db.$transaction(async (tx) => {
       await tx.user.update({ where: { id: target.id }, data: { ...data, active } });
+      if (changes.name) await tx.author.updateMany({ where: { userId: target.id }, data: { name: data.name } }); // public byline and author page
       // Role changes and deactivation already apply on the user's next request (the session is re-checked),
       // and are logged separately so they're easy to find.
       if (changes.role) await audit(tx, actor.id, "user.role_change", target.id, changes.role as Prisma.InputJsonValue);
@@ -179,6 +180,10 @@ export async function updateUser(_prev: UserActionState, form: FormData): Promis
     });
     revalidatePath("/admin/users/");
     revalidatePath(`/admin/users/${target.id}/`);
+    if (changes.name) {
+      revalidatePath("/blog/", "layout");
+      revalidatePath("/author/", "layout");
+    }
     return { ok: "Changes saved." };
   } catch (err) {
     return fail(err);

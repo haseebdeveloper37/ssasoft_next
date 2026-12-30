@@ -8,6 +8,7 @@ import UserForm from "../UserForm";
 import SecurityPanel from "../SecurityPanel";
 import PublicProfileForm from "@/components/admin/PublicProfileForm";
 import { loadPublicProfile } from "@/lib/authors";
+import { authorPath } from "@/lib/blog";
 import { STATUS_LABEL, statusSelect, userStatus } from "../status";
 
 export const metadata: Metadata = { title: "Edit User" };
@@ -126,7 +127,7 @@ export default async function EditUserPage({ params, searchParams }: {
                 <dt>Blog posts</dt>
                 <dd>
                   {user.author ? (
-                    <Link href={`/blog/author/${user.author.slug}/`} target="_blank">{user.author._count.posts} (author page ↗)</Link>
+                    <Link href={authorPath(user.author.slug)} target="_blank">{user.author._count.posts} (author page ↗)</Link>
                   ) : "0"}
                 </dd>
               </div>

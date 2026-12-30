@@ -44,7 +44,7 @@ Uploaded images go to `uploads/` and resumes to `storage/resumes/` in the projec
 | Command | What it does |
 |---|---|
 | `pnpm dev` | Development server |
-| `pnpm build` / `pnpm start` | Production build / server |
+| `pnpm build` / `pnpm start` | Production build (also regenerates the Prisma client and applies pending migrations) / server |
 | `pnpm db:migrate --name <change>` | After editing `prisma/schema.prisma`: create and apply a migration (development only) |
 | `pnpm db:deploy` | Apply pending migrations (production, and a fresh local setup) |
 | `pnpm db:generate` | Rebuild the Prisma client (stop `pnpm dev` first on Windows, which locks it) |

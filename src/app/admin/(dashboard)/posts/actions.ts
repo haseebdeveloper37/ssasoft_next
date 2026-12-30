@@ -232,6 +232,7 @@ export async function savePost(input: PostInput): Promise<ActionResult<{ id: str
     revalidatePath(postPath(result.slug));
     if (result.oldSlug && result.oldSlug !== result.slug) revalidatePath(postPath(result.oldSlug));
     revalidatePath("/blog/", "layout");
+  revalidatePath("/author/", "layout");
     revalidatePath("/sitemap.xml");
     return { ok: true, data: { id: result.id, slug: result.slug } };
   } catch (err) {
@@ -243,6 +244,7 @@ function revalidatePost(slug: string) {
   revalidatePath("/admin/posts/");
   revalidatePath(postPath(slug));
   revalidatePath("/blog/", "layout");
+  revalidatePath("/author/", "layout");
   revalidatePath("/sitemap.xml");
 }
 
